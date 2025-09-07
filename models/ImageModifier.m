@@ -1,15 +1,10 @@
 classdef (Abstract) ImageModifier
-
     properties
-        image
     end
 
     methods
-        function self = ImageModifier(image)
-            self.image = image
-        end
-
-        function image = apply()
+        function out = apply(self, image, params)   
+            error("apply is an abstract methods")
         end
     end
 end

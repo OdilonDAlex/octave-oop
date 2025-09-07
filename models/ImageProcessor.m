@@ -1,4 +1,4 @@
-classdef ImageProcessor < ImageModifier
+classdef (Abstract) ImageProcessor < ImageModifier
     properties
     end
 
