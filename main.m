@@ -7,4 +7,4 @@ addpath('./services');
 addpath('./controllers');
 
 app = AppController(ImageService(Image("./image.png")));
-app.imageService.process(ConstrastTransformation.getInstance(), -50).show();
+app.imageService.process(Resize.getInstance(), [150, 200]).show();
