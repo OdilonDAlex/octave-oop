@@ -11,8 +11,12 @@ classdef ImageService
             self.image = image;
         end
 
-        function process(self, imageProcessor, params)
-            imageProcessor.process(self.image.value, params);
+        function out = process(self, imageProcessor, params)
+            if nargin < 3
+                out = imageProcessor.process(self.image.value);
+            else
+                out = imageProcessor.process(self.image.value, params);
+            end
         end
 
         function out = filter(self, imageFilter, params)

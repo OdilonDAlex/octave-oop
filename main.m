@@ -7,4 +7,4 @@ addpath('./services');
 addpath('./controllers');
 
 app = AppController(ImageService(Image("./image.png")));
-app.imageService.filter(SmoothFilter.getInstance(), "guassian").show();
+app.imageService.process(ConstrastTransformation.getInstance(), -50).show();
