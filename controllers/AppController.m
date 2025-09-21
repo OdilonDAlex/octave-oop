@@ -1,6 +1,7 @@
-classdef AppController
+classdef AppController < handle
     properties
         imageService;
+        ui;
     end
 
     methods
@@ -8,5 +9,9 @@ classdef AppController
             self.imageService = imageService;
         end
 
+
+        function setUi(self, ui)
+            self.ui = ui;
+        end
     end
 end

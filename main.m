@@ -1,10 +1,15 @@
 pkg load image
 
 addpath('./models');
+addpath('./views/UI');
 addpath('./views');
 addpath('./repositories');
 addpath('./services');
 addpath('./controllers');
 
 app = AppController(ImageService(Image("./image.png")));
-app.imageService.process(Resize.getInstance(), [150, 200]).show();
+ScreenWidth = get(0,'screensize')(3);
+ScreenHeight = get(0,'screensize')(4);
+app.setUi(MainUI("Octave Project", 0.9 * ScreenWidth, 0.75 * ScreenHeight));
+app.ui.render();
+pause;
