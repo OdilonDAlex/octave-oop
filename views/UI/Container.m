@@ -36,7 +36,7 @@ classdef Container <  BaseComponent
         end
 
         function setDirection(self, direction_)
-            if (direction_ ~= "row") & (direction_ ~= "column")
+            if ~(strcmp(self.direction, "row") | strcmp(self.direction, "column"))
                 error("invalid paremeter");
             end
             self.direction = direction_;
@@ -85,6 +85,7 @@ classdef Container <  BaseComponent
                         currentElementPosX = offsetX;
                         currentElementPosY = (height - self.elements{i}.getHeight()) / 2; 
                         offsetX += self.elements{i}.getWidth() + self.gap;
+                    
                     case "column"
                         currentElementPosX = (width - self.elements{i}.getWidth()) / 2;
                         currentElementPosY = offsetY;
@@ -97,14 +98,12 @@ classdef Container <  BaseComponent
             shouldBeMinheight += self.gap;
             shouldBeMinWidth += self.gap;
 
-            if shouldBeMinWidth > self.getWidth() & self.direction == "row"
+            if (shouldBeMinWidth > self.getWidth()) & strcmp(self.direction, "row")
                 self.setWidth(shouldBeMinWidth);
             end
 
-            if shouldBeMinheight > self.getHeight()
-                % if self.direction == "column"
-                    self.setHeight(shouldBeMinheight);
-                % end
+            if (shouldBeMinheight > self.getHeight()) & strcmp(self.direction, "column")
+                self.setHeight(shouldBeMinheight);
             end
 
         end

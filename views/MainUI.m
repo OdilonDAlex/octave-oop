@@ -33,7 +33,8 @@ classdef MainUI
             self.header = Header(self.parent, 0, self.height - 60, self.width, 60);
             self.nav = Nav(self.parent, 0.333 * self.width, 60, 0.333 * self.width, 60);
 
-            container = Container(self.parent, 0, 0, 150, 50, "row");
+            container = Container(self.parent, 0, 0, 150, 400);
+            container.setDirection("column");
 
             btn1 = Button(container.component, "Hello", 0, 0, 100, 30);
             btn1.setBGColor([1 0 0]);
