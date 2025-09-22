@@ -32,6 +32,18 @@ classdef MainUI
             width = position(3);
             self.header = Header(self.parent, 0, self.height - 60, self.width, 60);
             self.nav = Nav(self.parent, 0.333 * self.width, 60, 0.333 * self.width, 60);
+
+            container = Container(self.parent, 0, 0, 150, 50, "row");
+
+            btn1 = Button(container.component, "Hello", 0, 0, 100, 30);
+            btn1.setBGColor([1 0 0]);
+            container.append(btn1);
+
+            btn2 = Button(container.component, "World", 0, 0, 100, 30);
+            btn2.setBGColor([0 0 1]);
+            container.append(btn2);
+
+            container.render();
         end
 
         function position = getParentPosition(self)

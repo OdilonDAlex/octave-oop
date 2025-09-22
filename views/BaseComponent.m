@@ -15,16 +15,21 @@ classdef BaseComponent < handle
             y = self.getPosition()(2);
         end
 
-        function width = getWidth()
+        function width = getWidth(self)
             width = self.getPosition()(3);
         end
 
-        function height = getHeight()
+        function height = getHeight(self)
             height = self.getPosition()(4);
         end
 
-        function set(self, propertie, value)
-            set(self.component, propertie, value);
+        function value = get(self, property)
+            value = get(self.component, property);
+        end
+
+        function set(self, property, value)
+            set(self.component, property, value);
+            self.refresh();
         end
         
         function setX(self, value)
@@ -65,5 +70,16 @@ classdef BaseComponent < handle
             self.set("BackgroundColor", color);
         end
 
+        function refresh(self)
+            tmpParent = self.get("Parent");;
+            while ~(tmpParent == 0)
+                parent = tmpParent;
+                tmpParent = get(tmpParent, "Parent");
+            end
+            refresh(parent);
+        end
+
     end
 end
+
+
