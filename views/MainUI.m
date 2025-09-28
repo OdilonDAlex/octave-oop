@@ -33,15 +33,15 @@ classdef MainUI
             self.header = Header(self.parent, 0, self.height - 60, self.width, 60);
             self.nav = Nav(self.parent, 0.333 * self.width, 60, 0.333 * self.width, 60);
 
-            container = Container(self.parent, 0, 0, 400, 400);
+            container = Container(self.parent, 50, 50, 400, 400);
             container.setDirection("row");
             container.setItemsAlignment("end");
 
-            btn1 = Button(container.component, "Hello", 0, 0, 100, 30);
+            btn1 = Button(container.component, "Hello", 0, 0, 150, 50);
             btn1.setBGColor([1 0 0]);
             container.append(btn1);
 
-            btn2 = Button(container.component, "World", 0, 0, 100, 30);
+            btn2 = Button(container.component, "World", 0, 0, 150, 50);
             btn2.setBGColor([0 0 1]);
             container.append(btn2);
 

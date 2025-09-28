@@ -118,8 +118,8 @@ classdef Container <  BaseComponent
 
             lastElement = self.elements{count};
 
-            offsetX = (self.getX() + self.getWidth()) - (lastElement.getX() + lastElement.getWidth()) - self.gap;
-            offsetY = (self.getY() + self.getHeight()) - (lastElement.getY() + lastElement.getHeight()) - self.gap;
+            offsetX = self.getWidth() - (lastElement.getX() + lastElement.getWidth()) - self.gap;
+            offsetY = self.getHeight() - (lastElement.getY() + lastElement.getHeight()) - self.gap;
 
             for i = (1:count)
                 if strcmp(self.direction, "row")
