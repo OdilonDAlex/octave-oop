@@ -98,18 +98,62 @@ classdef Container <  BaseComponent
             shouldBeMinheight += self.gap;
             shouldBeMinWidth += self.gap;
 
-            if (shouldBeMinWidth > self.getWidth()) & strcmp(self.direction, "row")
+            if (shouldBeMinWidth > self.getWidth()) && strcmp(self.direction, "row")
                 self.setWidth(shouldBeMinWidth);
             end
 
-            if (shouldBeMinheight > self.getHeight()) & strcmp(self.direction, "column")
+            if (shouldBeMinheight > self.getHeight()) && strcmp(self.direction, "column")
                 self.setHeight(shouldBeMinheight);
             end
 
         end
 
         function renderUsingCenterAlignment(self)
-        
+            self.renderUsingStartAlignment();
+
+            firstElement = self.elements{1};
+            count = length(self.elements);
+            lastElement = self.elements{count};
+
+            elementsTotalWidth = 0;
+            elementsTotalHeight = 0;
+
+            for i = (1:count)
+
+                if strcmp(self.direction, "row")
+                    elementsTotalWidth += self.elements{i}.getWidth();
+                    elementsTotalHeight = Utils.getMax(elementsTotalHeight, self.elements{i}.getHeight()); 
+                else
+                    elementsTotalWidth = Utils.getMax(elementsTotalWidth, self.elements{i}.getWidth());
+                    elementsTotalHeight += self.elements{i}.getHeight();
+                end
+
+            end
+
+            % whitespaces
+            widthWhiteSpace = self.getWidth() - elementsTotalWidth;
+            heightwhiteSpace = self.getHeight() - elementsTotalHeight;
+
+            marginX = widthWhiteSpace / 2;
+            marginY = heightwhiteSpace / 2;
+
+            offsetX = Utils.getMax(0, marginX - self.elements{1}.getX());
+            offsetY = Utils.getMax(0, marginY - self.elements{1}.getY());
+
+            % move elements to center
+            for i = (1:count)
+                
+                if strcmp(self.direction, "row")
+                    printf("moving element %d to: %f \n", i, self.elements{i}.getX() + offsetX);
+                    self.elements{i}.setX(self.elements{i}.getX() + offsetX);
+                    printf("new position of element no. %d: %f \n", i, self.elements{i}.getX() + offsetX);
+                else
+                    printf("moving element %d to: %f \n", i, self.elements{i}.getY() + offsetY);
+                    self.elements{i}.setY(self.elements{i}.getY() + offsetY);
+                    printf("new position of element no. %d: %f \n", i, self.elements{i}.getY() + offsetY);
+                end
+
+            end
         end
 
         function renderUsingSpaceBetweenAlignment(self)
@@ -118,6 +162,14 @@ classdef Container <  BaseComponent
 
         function renderUsingSpaceAroundAlignment(self)
         
+        end
+        
+        function setItemsAlignment(self, alignment)
+            if (~(strcmp(alignment, "center") | strcmp(alignment, "start") | strcmp(alignment, "space-around") | strcmp(alignment, "space-between"))) | (nargin < 2)
+                error("Invalid alignment");
+            end
+
+            self.itemsAlignment = alignment;
         end
     end
 end

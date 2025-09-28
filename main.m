@@ -1,5 +1,6 @@
 pkg load image
 
+addpath("./Utils");
 addpath('./models');
 addpath('./views/UI');
 addpath('./views');

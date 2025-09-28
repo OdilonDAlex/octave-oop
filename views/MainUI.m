@@ -35,6 +35,7 @@ classdef MainUI
 
             container = Container(self.parent, 0, 0, 150, 400);
             container.setDirection("column");
+            container.setItemsAlignment("center");
 
             btn1 = Button(container.component, "Hello", 0, 0, 100, 30);
             btn1.setBGColor([1 0 0]);
