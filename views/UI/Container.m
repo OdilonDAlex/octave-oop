@@ -83,13 +83,13 @@ classdef Container <  BaseComponent
                 shouldBeMinWidth = offsetX + self.elements{i}.getWidth();
                 shouldBeMinheight = offsetY + self.elements{i}.getHeight();
 
-                switch(self.direction)
-                    case "row" 
+                if strcmp(self.direction, "row")
                         currentElementPosX = offsetX;
                         currentElementPosY = (height - self.elements{i}.getHeight()) / 2; 
                         offsetX += self.elements{i}.getWidth() + self.gap;
-                    
-                    case "column"
+                
+                else
+                
                         currentElementPosX = (width - self.elements{i}.getWidth()) / 2;
                         currentElementPosY = offsetY;
                         offsetY += self.elements{i}.getHeight() + self.gap;
@@ -153,24 +153,31 @@ classdef Container <  BaseComponent
             end
 
             % whitespaces
-            widthWhiteSpace = self.getWidth() - elementsTotalWidth;
-            heightwhiteSpace = self.getHeight() - elementsTotalHeight;
+            widthWhiteSpace = self.getWidth() - elementsTotalWidth - (count - 1) * self.gap;
+            heightwhiteSpace = self.getHeight() - elementsTotalHeight - (count - 1) * self.gap;
+
+            printf("Elements total width %.2f, height %.2f\n", elementsTotalWidth, elementsTotalHeight);
+            printf("widthWhiteSpace %.2f, heightwhiteSpace %.2f\n", widthWhiteSpace, heightwhiteSpace);
 
             marginX = widthWhiteSpace / 2;
             marginY = heightwhiteSpace / 2;
 
-            offsetX = Utils.getMax(0, marginX - self.elements{1}.getX());
-            offsetY = Utils.getMax(0, marginY - self.elements{1}.getY());
+            printf("marginX %.2f, marginY %.2f\n", marginX, marginY);
+
+            offsetX = marginX - self.elements{1}.getX();
+            offsetY = marginY - self.elements{1}.getY();
+
+            printf("offsetX %.2f, offsetY %.2f\n", offsetX, offsetY);
 
             % move elements to center
             for i = (1:count)
                 
                 if strcmp(self.direction, "row")
-                    printf("moving element %d to: %f \n", i, self.elements{i}.getX() + offsetX);
+                    printf("moving element %d from %.2f to: %.2f \n", i, self.elements{i}.getX(), self.elements{i}.getX() + offsetX);
                     self.elements{i}.setX(self.elements{i}.getX() + offsetX);
-                    printf("new position of element no. %d: %f \n", i, self.elements{i}.getX() + offsetX);
+                    printf("new position of element no. %d: %.2f \n", i, self.elements{i}.getX() + offsetX);
                 else
-                    printf("moving element %d to: %f \n", i, self.elements{i}.getY() + offsetY);
+                    printf("moving element %d from %.2f to: %.2f \n", i, self.elements{i}.getY(), self.elements{i}.getY() + offsetY);
                     self.elements{i}.setY(self.elements{i}.getY() + offsetY);
                     printf("new position of element no. %d: %f \n", i, self.elements{i}.getY() + offsetY);
                 end

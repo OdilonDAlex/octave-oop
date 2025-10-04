@@ -4,32 +4,39 @@ classdef Nav < BaseComponent
         processButton;
         filterButton;
         modifyButton;
-        bgColor = [0.3 0.3 0.3];
+        bgColor = [0.04 0.04 0.04];
     end
 
     methods
         function self = Nav(parent, x, y, width, height)
-            self.component = uipanel("Parent", parent, "Units", "pixels", "Position", [x y width height], "BackgroundColor", [1 1 1]);
+            container = Container(parent, x, y, width, height, "row", 20, "center");
+            container.setBGColor([1 1 1]);
+            container.setItemsAlignment("center");
+            self.component = container.component;
+
             self.createButtons();
+
+            container.append(self.filterButton);
+            container.append(self.processButton);
+            % container.append(self.modifyButton);
+
+            self.parent = parent;
+            container.render();
         end
 
         function createButtons(self)
-            position = get(self.component, "Position");
-            
-            filterButtonStartX = 0.025 * position(1);
-            filterButtonStartY = 0.1 * position(2);
 
-            self.filterButton = Button(self.component, "Filtrer", filterButtonStartX, filterButtonStartY, 0.3 * position(3), 0.8 * position(4), true);
+            self.filterButton = Button(self.component, "Filtrer", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
             self.filterButton.setColor([1 1 1]);
             self.filterButton.setBGColor(self.bgColor);
 
-            self.processButton = Button(self.component, "Traiter", filterButtonStartX + 0.325 * position(3), filterButtonStartY, 0.3 * position(3), 0.8 * position(4), true);
+            self.processButton = Button(self.component, "Traiter", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
             self.processButton.setColor([1 1 1]);
             self.processButton.setBGColor(self.bgColor);
 
-            self.modifyButton = Button(self.component, "Modifier", filterButtonStartX + 0.65 * position(3), filterButtonStartY, 0.3 * position(3), 0.8 * position(4), true);
-            self.modifyButton.setColor([1 1 1]);
-            self.modifyButton.setBGColor(self.bgColor);
+            % self.modifyButton = Button(self.component, "Modifier", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
+            % self.modifyButton.setColor([1 1 1]);
+            % self.modifyButton.setBGColor(self.bgColor);
         end
     end
 

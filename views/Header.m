@@ -8,20 +8,25 @@ classdef Header < BaseComponent
 
     methods
         function self = Header(parent, x, y, width, height)
-            self.component = uipanel("Parent", parent, "Units", "pixels", "Position", [x y width height]);
-            self.parent = parent;
+            container = Container(parent, x, y, width, height, "row", 20, "end");
+            self.component = container.component;
+
             self.createButtons();
+
+            container.append(self.importButton);
+            container.append(self.exportButton);
+
+            self.parent = parent;
+            container.render();
+
         end
 
         function createButtons(self)
-            position = get(self.component, "Position");
-            importButtonStartX = 0.76 * position(3);
-            importButtonStartY = 0.1 * position(4);
-            self.importButton = Button(self.component, "Importer", importButtonStartX, importButtonStartY, 0.11 * position(3), 0.8 * position(4));
+            self.importButton = Button(self.component, "Importer", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
             self.importButton.setColor([1 1 1]);
             self.importButton.setBGColor([0.04 0.04 0.04]);
 
-            self.exportButton = Button(self.component, "Exporter", importButtonStartX + (0.12 * position(3)), importButtonStartY, 0.11 * position(3), 0.8 * position(4));
+            self.exportButton = Button(self.component, "Exporter", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
             self.exportButton.setColor([1 1 1]);
             self.exportButton.setBGColor([0.04 0.04 0.04]);
         end
