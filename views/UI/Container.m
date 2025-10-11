@@ -70,13 +70,22 @@ classdef Container <  BaseComponent
 
         function renderUsingStartAlignment(self)
             count = length(self.elements);
+
             height = self.getHeight();
             width = self.getWidth();
-            offsetX = self.getX() + self.gap;
-            offsetY = self.getY() + self.gap;
+
+            offsetX = self.gap;
+            offsetY = self.gap;
 
             shouldBeMinWidth = 0;
             shouldBeMinheight = 0;
+
+            bg = self.get("backgroundColor");
+            printf("Parent with BG: [ %.2f, %.2f, %.2f ] \n", bg(1), bg(2), bg(3)), ;
+            printf("Direction: %s\n", self.direction);
+            printf("Width: %.2f, Height: %.2f\n", width, height);
+            printf("X: %.2f, Y: %.2f\n", self.getX(), self.getY());
+            printf("end Parent\n");
 
             for i = (1:count)
 
@@ -84,17 +93,18 @@ classdef Container <  BaseComponent
                 shouldBeMinheight = offsetY + self.elements{i}.getHeight();
 
                 if strcmp(self.direction, "row")
-                        currentElementPosX = offsetX;
-                        currentElementPosY = (height - self.elements{i}.getHeight()) / 2; 
-                        offsetX += self.elements{i}.getWidth() + self.gap;
-                
+                    currentElementPosX = offsetX;
+                    currentElementPosY = (height - self.elements{i}.getHeight()) / 2; 
+                    offsetX += self.elements{i}.getWidth() + self.gap;
                 else
-                
-                        currentElementPosX = (width - self.elements{i}.getWidth()) / 2;
-                        currentElementPosY = offsetY;
-                        offsetY += self.elements{i}.getHeight() + self.gap;
+                    currentElementPosX = (width - self.elements{i}.getWidth()) / 2;
+                    currentElementPosY = offsetY;
+                    offsetY += self.elements{i}.getHeight() + self.gap;
                 end
 
+
+                printf("Render element no. : %d\n", i);
+                printf("X: %.2f, Y: %.2f\n", currentElementPosX, currentElementPosY);
                 self.elements{i}.setXY(currentElementPosX, currentElementPosY);
             end
 
@@ -156,30 +166,22 @@ classdef Container <  BaseComponent
             widthWhiteSpace = self.getWidth() - elementsTotalWidth - (count - 1) * self.gap;
             heightwhiteSpace = self.getHeight() - elementsTotalHeight - (count - 1) * self.gap;
 
-            printf("Elements total width %.2f, height %.2f\n", elementsTotalWidth, elementsTotalHeight);
-            printf("widthWhiteSpace %.2f, heightwhiteSpace %.2f\n", widthWhiteSpace, heightwhiteSpace);
 
             marginX = widthWhiteSpace / 2;
             marginY = heightwhiteSpace / 2;
 
-            printf("marginX %.2f, marginY %.2f\n", marginX, marginY);
 
             offsetX = marginX - self.elements{1}.getX();
             offsetY = marginY - self.elements{1}.getY();
 
-            printf("offsetX %.2f, offsetY %.2f\n", offsetX, offsetY);
 
             % move elements to center
             for i = (1:count)
                 
                 if strcmp(self.direction, "row")
-                    printf("moving element %d from %.2f to: %.2f \n", i, self.elements{i}.getX(), self.elements{i}.getX() + offsetX);
                     self.elements{i}.setX(self.elements{i}.getX() + offsetX);
-                    printf("new position of element no. %d: %.2f \n", i, self.elements{i}.getX() + offsetX);
                 else
-                    printf("moving element %d from %.2f to: %.2f \n", i, self.elements{i}.getY(), self.elements{i}.getY() + offsetY);
                     self.elements{i}.setY(self.elements{i}.getY() + offsetY);
-                    printf("new position of element no. %d: %f \n", i, self.elements{i}.getY() + offsetY);
                 end
 
             end
@@ -199,12 +201,14 @@ classdef Container <  BaseComponent
 
             posX = 0;
             posY = 0;
+
+
             if strcmp(self.direction, "row")
-                posX = self.getX() + self.gap;
-                posY = self.getY() + (self.getHeight() - self.elements{1}.getHeight()) / 2;
+                posX = self.gap;
+                posY = (self.getHeight() - self.elements{1}.getHeight()) / 2;
             else
-                posX = self.getX() + (self.getWidth() - self.elements{1}.getWidth()) / 2;
-                posY = self.getY() + self.gap;
+                posX = (self.getWidth() - self.elements{1}.getWidth()) / 2;
+                posY = self.gap;
             end
 
             self.elements{1}.setXY(posX, posY);
@@ -219,6 +223,7 @@ classdef Container <  BaseComponent
             else
                 customGap = (self.getHeight() - elementsTotalHeight - 2 * self.gap) / (count - 1);
             end
+
             
             for i = (2:count)
                 if strcmp(self.direction, "row")

@@ -2,6 +2,7 @@ classdef BaseComponent < handle
     properties
         component;
     end
+    
     methods
         function position = getPosition(self)
             position = get(self.component, "Position");
