@@ -45,7 +45,7 @@ classdef MainUI
             leftTitle.setTextAlign("right");
 
             % Right title
-            rightTitle = Text(self.parent, "Filtrer", 0.7 * self.width, self.header.getY() - 40, 0.3 * self.width, 40);
+            rightTitle = Text(self.parent, "Filtrer", 0.8 * self.width, self.header.getY() - 40, 0.2 * self.width, 40);
 
             % changeHistoric Container
             changeHistoricContainer = Container(self.parent, 0, 0, 0.2 * self.width, leftTitle.getY());
@@ -53,7 +53,7 @@ classdef MainUI
             changeHistoricContainer.refresh();
 
             % Create Filter Container
-            self.createImageProcessorContainer(0.7 * self.width, leftTitle.getY() - leftTitle.getHeight(), 0.3 * self.width);
+            self.createImageProcessorContainer(0.8 * self.width, leftTitle.getY() - leftTitle.getHeight(), 0.2 * self.width);
             
         end
 
@@ -92,15 +92,15 @@ classdef MainUI
             linearTransformationTitle.setTextAlign("right");
             linearTransformationTitle.setBGColor([0.7 0.7 0.7]);
                 
-            linearTransformationContainer = Container(self.parent, self.width - width, linearTransformationTitle.getY() - 80, width, 80);
-            linearTransformationContainer.setDirection("row");
+            linearTransformationContainer = Container(self.parent, self.width - width, linearTransformationTitle.getY() - 200, width, 200);
+            linearTransformationContainer.setDirection("column");
             linearTransformationContainer.setBGColor([0.2 0.2 0.2]);
             linearTransformationContainer.setItemsAlignment("space-around");
 
             %% Options
-            negative = Button(linearTransformationContainer.component, "Négative", 0, 0, 120, 40);
-            contrast = Button(linearTransformationContainer.component, "Contrast", 0, 0, 120, 40);
-            intensity = Button(linearTransformationContainer.component, "Intensité", 0, 0, 120, 40);
+            negative = Button(linearTransformationContainer.component, "Négative", 0, 0, 0.9 * width, 40);
+            contrast = Button(linearTransformationContainer.component, "Contrast", 0, 0, 0.9 * width, 40);
+            intensity = Button(linearTransformationContainer.component, "Intensité", 0, 0, 0.9 * width, 40);
 
             linearTransformationContainer.append(negative);
             linearTransformationContainer.append(contrast);
@@ -110,20 +110,20 @@ classdef MainUI
 
 
             % Elementary transformation
-            elementaryTransformationTitle = Text(self.parent, "Transformation Elementaire", x, linearTransformationContainer.getY() - 80, width, 40);
+            elementaryTransformationTitle = Text(self.parent, "Transformation Elementaire", x, linearTransformationContainer.getY() - 40, width, 40);
             elementaryTransformationTitle.setTextAlign("right");
             elementaryTransformationTitle.setBGColor([0.7 0.7 0.7]);
 
-            elementaryTransformationContainer = Container(self.parent, self.width - width, elementaryTransformationTitle.getY() - 80, width, 80);
-            elementaryTransformationContainer.setDirection("row");
+            elementaryTransformationContainer = Container(self.parent, self.width - width, elementaryTransformationTitle.getY() - 250, width, 250);
+            elementaryTransformationContainer.setDirection("column");
             elementaryTransformationContainer.setBGColor([0.2 0.2 0.2])
             elementaryTransformationContainer.setItemsAlignment("space-around");
 
             %% Options
-            reflexionBtn = Button(elementaryTransformationContainer.component, "Reflexion", 0, 0, 120, 40);
-            rotationBtn = Button(elementaryTransformationContainer.component, "Rotation", 0, 0, 120, 40);
-            cutBtn = Button(elementaryTransformationContainer.component, "Couper", 0, 0, 120, 40);
-            resizeBtn = Button(elementaryTransformationContainer.component, "Redimensionner", 0, 0, 120, 40);
+            reflexionBtn = Button(elementaryTransformationContainer.component, "Reflexion", 0, 0, 0.9 * width, 40);
+            rotationBtn = Button(elementaryTransformationContainer.component, "Rotation", 0, 0, 0.9 * width, 40);
+            cutBtn = Button(elementaryTransformationContainer.component, "Couper", 0, 0, 0.9 * width, 40);
+            resizeBtn = Button(elementaryTransformationContainer.component, "Redimensionner", 0, 0, 0.9 * width, 40);
 
             elementaryTransformationContainer.append(reflexionBtn);
             elementaryTransformationContainer.append(rotationBtn);
