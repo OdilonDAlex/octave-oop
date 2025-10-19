@@ -12,6 +12,7 @@ classdef AppController < handle
 
         function setUi(self, ui)
             self.ui = ui;
+            self.ui.setImageService(self.imageService);
         end
     end
 end

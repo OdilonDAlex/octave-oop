@@ -1,4 +1,4 @@
-classdef Image 
+classdef Image < handle
     properties
         value;
     end
@@ -10,7 +10,7 @@ classdef Image
             else
                 self.value = param; % arg n'est pas le path de l'image
             end
-        
+
         end
 
         function show(self)

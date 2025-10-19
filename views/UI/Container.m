@@ -81,11 +81,6 @@ classdef Container <  BaseComponent
             shouldBeMinheight = 0;
 
             bg = self.get("backgroundColor");
-            printf("Parent with BG: [ %.2f, %.2f, %.2f ] \n", bg(1), bg(2), bg(3)), ;
-            printf("Direction: %s\n", self.direction);
-            printf("Width: %.2f, Height: %.2f\n", width, height);
-            printf("X: %.2f, Y: %.2f\n", self.getX(), self.getY());
-            printf("end Parent\n");
 
             for i = (1:count)
 
@@ -103,8 +98,6 @@ classdef Container <  BaseComponent
                 end
 
 
-                printf("Render element no. : %d\n", i);
-                printf("X: %.2f, Y: %.2f\n", currentElementPosX, currentElementPosY);
                 self.elements{i}.setXY(currentElementPosX, currentElementPosY);
             end
 

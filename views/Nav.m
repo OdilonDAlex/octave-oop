@@ -26,13 +26,13 @@ classdef Nav < BaseComponent
 
         function createButtons(self)
 
-            self.filterButton = Button(self.component, "Filtrer", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
-            self.filterButton.setColor([1 1 1]);
-            self.filterButton.setBGColor(self.bgColor);
+            self.filterButton = Button(self.component, "Filtrer", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight(), true);
+            self.filterButton.setColor([(40/255) (42/255) (58/255)]);
+            self.filterButton.setBGColor([(242/255) (242/255) (242/255)]);
 
-            self.processButton = Button(self.component, "Traiter", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
-            self.processButton.setColor([1 1 1]);
-            self.processButton.setBGColor(self.bgColor);
+            self.processButton = Button(self.component, "Traiter", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight(), true);
+            self.processButton.setColor([(40/255) (42/255) (58/255)]);
+            self.processButton.setBGColor([(242/255) (242/255) (242/255)]);
 
             % self.modifyButton = Button(self.component, "Modifier", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
             % self.modifyButton.setColor([1 1 1]);

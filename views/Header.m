@@ -11,6 +11,8 @@ classdef Header < BaseComponent
             container = Container(parent, x, y, width, height, "row", 20, "end");
             self.component = container.component;
 
+            container.setBGColor([(40/255) (42/255) (58/255)])
+
             self.createButtons();
 
             container.append(self.importButton);
@@ -21,14 +23,14 @@ classdef Header < BaseComponent
 
         end
 
-        function createButtons(self)
+        function self = createButtons(self)
             self.importButton = Button(self.component, "Importer", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
-            self.importButton.setColor([1 1 1]);
-            self.importButton.setBGColor([0.04 0.04 0.04]);
+            self.importButton.setColor([(40/255) (42/255) (58/255)]);
+            self.importButton.setBGColor([(242/255) (242/255) (242/255)]);
 
             self.exportButton = Button(self.component, "Exporter", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
-            self.exportButton.setColor([1 1 1]);
-            self.exportButton.setBGColor([0.04 0.04 0.04]);
+            self.exportButton.setColor([(40/255) (42/255) (58/255)]);
+            self.exportButton.setBGColor([(242/255) (242/255) (242/255)]);
         end
     end
 
