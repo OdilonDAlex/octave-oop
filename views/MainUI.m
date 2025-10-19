@@ -54,10 +54,12 @@ classdef MainUI < handle
             self.nav.setXY((self.width - self.nav.getWidth()) / 2, 20);
 
             % Create Image Filter Container
-            self.createImageFilterContainer(0, self.header.getY() - 40, 0.2 * self.width);
+            [convFilterTitle, filterContainer] = self.createImageFilterContainer(0, self.header.getY() - 40, 0.2 * self.width);
 
             % Create Image process Contrainer
-            self.createImageProcessorContainer(0, self.header.getY() - 40, 0.2 * self.width);
+            [linearTransformationTitle, linearTransformationContainer, elementaryTransformationTitle, elementaryTransformationContainer] = self.createImageProcessorContainer(0, self.header.getY() - 40, 0.2 * self.width);
+
+            
 
             % Image container
             self.setupImageContainer();
@@ -70,6 +72,40 @@ classdef MainUI < handle
                 self.refreshImage();
             end
 
+            % Nav
+            self.nav = Nav(self.parent, 0, 0, 0, 80);
+            self.nav.setBGColor([1 1 1]);
+            self.nav.setXY((self.width - self.nav.getWidth()) / 2, 20);
+
+            function toggleImageProcessorContainerVisibility(visible)
+                linearTransformationTitle.toggleVisibility(visible);
+                linearTransformationContainer.toggleVisibility(visible);
+                elementaryTransformationTitle.toggleVisibility(visible);
+                elementaryTransformationContainer.toggleVisibility(visible);
+            end
+
+            function toggleImageFilterContainerVisibility(visible)
+                convFilterTitle.toggleVisibility(visible);
+                filterContainer.toggleVisibility(visible);
+            end
+
+            function showImageFilterContainer()
+                self.nav.filterButton.set("enable", "on");
+                self.nav.processButton.set("enable", "off");
+                toggleImageFilterContainerVisibility(true);
+                toggleImageProcessorContainerVisibility(false);
+            end
+
+            function showImageProcessorContainer()
+                self.nav.filterButton.set("enable", "off");
+                self.nav.processButton.set("enable", "on");
+                toggleImageFilterContainerVisibility(false);
+                toggleImageProcessorContainerVisibility(true);
+            end
+
+            self.nav.filterButton.set("Callback", @(event, args) showImageFilterContainer());
+            self.nav.processButton.set("Callback", @(event, args) showImageProcessorContainer());
+
         end
 
         function img = getImage(self)
@@ -80,7 +116,7 @@ classdef MainUI < handle
             position = get(self.parent, "Position");
         end
 
-        function container =  createImageFilterContainer(self, x, y, width)
+        function [convFilterTitle, filterContainer] =  createImageFilterContainer(self, x, y, width)
             % Convolutionnal filter
             %% Title
             convFilterTitle = Text(self.parent, "Filtre de Convolution", x, y, width, 40);
@@ -91,21 +127,21 @@ classdef MainUI < handle
             convFilterTitle.refresh();
 
 
-            container = Container(self.parent, x, convFilterTitle.getY() - 200, width, 200);
-            container.setDirection("column");
-            container.setBGColor([(40/255) (42/255) (58/255)]);
-            container.setItemsAlignment("space-around");
+            filterContainer = Container(self.parent, x, convFilterTitle.getY() - 200, width, 200);
+            filterContainer.setDirection("column");
+            filterContainer.setBGColor([(40/255) (42/255) (58/255)]);
+            filterContainer.setItemsAlignment("space-around");
 
             %% Options
-            borderDetectionBtn = Button(container.component, "Detection de bordure", 0, 0, 0.9 * width, 40);
-            smoothFilterBtn = Button(container.component, "Lisser", 0, 0, 0.9 * width, 40);
-            customConvFilter = Button(container.component, "Noyau personnalisé", 0, 0, 0.9 * width, 40);
+            borderDetectionBtn = Button(filterContainer.component, "Detection de bordure", 0, 0, 0.9 * width, 40);
+            smoothFilterBtn = Button(filterContainer.component, "Lisser", 0, 0, 0.9 * width, 40);
+            customConvFilter = Button(filterContainer.component, "Noyau personnalisé", 0, 0, 0.9 * width, 40);
 
-            container.append(customConvFilter);
-            container.append(smoothFilterBtn);
-            container.append(borderDetectionBtn);
+            filterContainer.append(customConvFilter);
+            filterContainer.append(smoothFilterBtn);
+            filterContainer.append(borderDetectionBtn);
 
-            container.render();
+            filterContainer.render();
 
             %% Events Listener
             smoothFilterBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(SmoothFilter.getInstance())));
@@ -136,7 +172,7 @@ classdef MainUI < handle
         end
 
 
-        function createImageProcessorContainer(self, x, y, width)
+        function [linearTransformationTitle, linearTransformationContainer, elementaryTransformationTitle, elementaryTransformationContainer] = createImageProcessorContainer(self, x, y, width)
 
             % Linear Transformation
             %% Title
