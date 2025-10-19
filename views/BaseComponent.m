@@ -80,6 +80,16 @@ classdef BaseComponent < handle
             refresh(parent);
         end
 
+        function toggleVisibility(self, visible)
+            if nargin > 1
+                visible = ifelse(visible, "on", "off");
+            else
+                visible = ifelse(strcmp(self.get("Visible"), "on"), "false", "on");
+            end 
+
+            self.set("Visible", visible);
+        end
+
     end
 end
 

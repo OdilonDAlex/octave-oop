@@ -36,7 +36,7 @@ classdef MainUI < handle
 
         function self = createLayout(self)
             printf("UI class image Service Image: %s\n", class(self.imageService.image));
-        
+
             ScreenWidth = get(0,'screensize')(3);
             ScreenHeight = get(0,'screensize')(4);
             xPos = (ScreenWidth - self.width) / 2;
@@ -53,26 +53,22 @@ classdef MainUI < handle
             self.nav.setBGColor([1 1 1]);
             self.nav.setXY((self.width - self.nav.getWidth()) / 2, 20);
 
+            % Create Image Filter Container
+            self.createImageFilterContainer(0, self.header.getY() - 40, 0.2 * self.width);
 
-            % Left title
-            % leftTitle = Text(self.parent, "Filtrer", 0, self.header.getY() - 40, 0.2 * self.width, 40);
-            % leftTitle.setTextAlign("right");
-
-            % % Right title
-            % rightTitle = Text(self.parent, "Filtrer", 0.8 * self.width, self.header.getY() - 40, 0.2 * self.width, 40);
-
-            % changeHistoric Container
-            % changeHistoricContainer = Container(self.parent, 0, 0, 0.2 * self.width, leftTitle.getY());
-            % changeHistoricContainer.setBGColor([(40/255) (42/255) (58/255)]);
-            % changeHistoricContainer.refresh();
-
-            % Create Filter Container
+            % Create Image process Contrainer
             self.createImageProcessorContainer(0, self.header.getY() - 40, 0.2 * self.width);
 
             % Image container
             self.setupImageContainer();
 
-            self.refreshImage();
+
+            % Image Modifier Controll
+            imageModifierControllContainer = self.createModifierControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Paramètre");
+
+            if self.imageService & self.getImage()
+                self.refreshImage();
+            end
 
         end
 
@@ -84,40 +80,71 @@ classdef MainUI < handle
             position = get(self.parent, "Position");
         end
 
-        function container =  createFilterContainer(self, x, y, width)
+        function container =  createImageFilterContainer(self, x, y, width)
             % Convolutionnal filter
             %% Title
             convFilterTitle = Text(self.parent, "Filtre de Convolution", x, y, width, 40);
-            convFilterTitle.setTextAlign("right");
-            convFilterTitle.setBGColor([0.7 0.7 0.7]);
+            convFilterTitle.setBGColor([(242/255) (242/255) (242/255)]);
+            convFilterTitle.setColor([(40/255) (42/255) (58/255)]);
 
-            container = Container(self.parent, self.width - width, convFilterTitle.getY() - 80, width, 80);
-            container.setDirection("row");
+            convFilterTitle.setX(convFilterTitle.getX() + 20);
+            convFilterTitle.refresh();
+
+
+            container = Container(self.parent, x, convFilterTitle.getY() - 200, width, 200);
+            container.setDirection("column");
             container.setBGColor([(40/255) (42/255) (58/255)]);
             container.setItemsAlignment("space-around");
 
             %% Options
-            borderDetectionBtn = Button(container.component, "Detection de bordure", 0, 0, 200, 40);
-            smoothFilterBtn = Button(container.component, "Lisser", 0, 0, 100, 40);
-            customConvFilter = Button(container.component, "Noyau personnalisé", 0, 0, 140, 40);
+            borderDetectionBtn = Button(container.component, "Detection de bordure", 0, 0, 0.9 * width, 40);
+            smoothFilterBtn = Button(container.component, "Lisser", 0, 0, 0.9 * width, 40);
+            customConvFilter = Button(container.component, "Noyau personnalisé", 0, 0, 0.9 * width, 40);
 
-            container.append(borderDetectionBtn);
-            container.append(smoothFilterBtn);
             container.append(customConvFilter);
+            container.append(smoothFilterBtn);
+            container.append(borderDetectionBtn);
+
+            container.render();
+
+            %% Events Listener
+            smoothFilterBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(SmoothFilter.getInstance())));
+
+            borderDetectionBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(ConvolutionnalBorderDetectionFilter.getInstance())));
+        end
+
+        function self = createModifierControl(self, x, y, width, height, title)
+
+            container = Container(self.parent, x, y, width, height, "column", 20, "center");
+            container.setBGColor([1 1 1]);
+
+
+            %% select
+            select = Select(container.component, 0, 0, 0.9 * width, 40, {
+                "A", "B", "C"
+            });
+
+            %% Title
+            title = Text(container.component, title, 0, 0, 0.9 * width, 40);
+            title.setBGColor([(242/255) (242/255) (242/255)]);
+            title.setColor([(40/255) (42/255) (58/255)]);
+
+            container.append(select);
+            container.append(title);
 
             container.render();
         end
 
+
         function createImageProcessorContainer(self, x, y, width)
+
+
 
             % Linear Transformation
             %% Title
-            linearTransformationTitle = Text(self.parent, "Transformation Linéaire", x, y, width, 40);
+            linearTransformationTitle = Text(self.parent, "Transformation Linéaire", 0, 0, width, 40);
             linearTransformationTitle.setBGColor([(242/255) (242/255) (242/255)]);
             linearTransformationTitle.setColor([(40/255) (42/255) (58/255)]);
-
-            linearTransformationTitle.setX(linearTransformationTitle.getX() + 20);
-            linearTransformationTitle.refresh();
 
 
             linearTransformationContainer = Container(self.parent, x, linearTransformationTitle.getY() - 200, width, 200);
@@ -130,25 +157,22 @@ classdef MainUI < handle
             contrast = Button(linearTransformationContainer.component, "Contrast", 0, 0, 0.9 * width, 40);
             intensity = Button(linearTransformationContainer.component, "Intensité", 0, 0, 0.9 * width, 40);
 
-            function sayHello(obj, event)
-                msgbox("Negative button clicked!");
-            end
-
-            negative.set("Callback", @sayHello);
-
             linearTransformationContainer.append(negative);
             linearTransformationContainer.append(contrast);
             linearTransformationContainer.append(intensity);
+            linearTransformationContainer.append(linearTransformationTitle);
 
             linearTransformationContainer.render();
+
+            %% Events Listener
+            negative.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(NegativeTrasnformation.getinstance())));
 
 
             % Elementary transformation
             elementaryTransformationTitle = Text(self.parent, "Transformation Elementaire", x, linearTransformationContainer.getY() - 40, width, 40);
             elementaryTransformationTitle.setBGColor([(242/255) (242/255) (242/255)]);
             elementaryTransformationTitle.setColor([(40/255) (42/255) (58/255)]);
-            elementaryTransformationTitle.setX(elementaryTransformationTitle.getX() + 20);
-            elementaryTransformationTitle.refresh();
+            
 
 
             elementaryTransformationContainer = Container(self.parent, x, elementaryTransformationTitle.getY() - 250, width, 250);
@@ -166,13 +190,21 @@ classdef MainUI < handle
             elementaryTransformationContainer.append(rotationBtn);
             elementaryTransformationContainer.append(cutBtn);
             elementaryTransformationContainer.append(resizeBtn);
+            elementaryTransformationContainer.append(elementaryTransformationTitle);
 
             elementaryTransformationContainer.render();
+
+
+            linearTransformationTitle.setX(linearTransformationTitle.getX() + 20);
+            linearTransformationTitle.refresh();
+
+            elementaryTransformationTitle.setX(elementaryTransformationTitle.getX() + 20);
+            elementaryTransformationTitle.refresh();
 
         end
 
         function self = setupEventsListener(self)
-            self.setupHeaderEventsListener(); 
+            self.setupHeaderEventsListener();
         end
 
 
@@ -182,7 +214,7 @@ classdef MainUI < handle
 
         function self = setImage(self)
             [file, path] = uigetfile(
-                        {'*.png;*.jpg;*.jpeg;*.bmp;*.gif', 'Fichiers image (*.png, *.jpg, *.jpeg, *.bmp, *.gif)'}, 
+                        {'*.png;*.jpg;*.jpeg;*.bmp;*.gif', 'Fichiers image (*.png, *.jpg, *.jpeg, *.bmp, *.gif)'},
                         'Sélectionnez une image');
 
             self.imageService.setImage(Image(strcat(path, file)));
@@ -199,12 +231,14 @@ classdef MainUI < handle
             self.imageContainer.render();
         end
 
-        function self = refreshImage(self)
+        function self = refreshImage(self, image)
+        
+            if nargin > 1
+                self.imageService.setImage(image);
+            end
+
             imshow(self.getImage(), "Parent", self.imageAx);
+           
         end
-
     end
-
-    
-
 end

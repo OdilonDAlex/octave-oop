@@ -6,13 +6,18 @@ classdef AppController < handle
 
     methods
         function self = AppController(imageService)
-            self.imageService = imageService;
+             if nargin > 0
+                self.imageService = imageService;
+            end
         end
 
 
         function setUi(self, ui)
             self.ui = ui;
-            self.ui.setImageService(self.imageService);
-        end
+            
+            if  self.imageService
+                self.ui.setImageService(self.imageService);
+            end
+        end    
     end
 end
