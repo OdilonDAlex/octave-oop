@@ -73,9 +73,11 @@ classdef MainUI < handle
             end
 
             % Nav
-            self.nav = Nav(self.parent, 0, 0, 0, 80);
+            self.nav = Nav(self.parent, 0, 0, 0, 50);
             self.nav.setBGColor([1 1 1]);
-            self.nav.setXY((self.width - self.nav.getWidth()) / 2, 20);
+            self.nav.setXY((self.width - self.nav.getWidth()) / 2, 5);
+
+            self.nav.filterButton.set("Value", 1);
 
             function toggleImageProcessorContainerVisibility(visible)
                 linearTransformationTitle.toggleVisibility(visible);
@@ -89,19 +91,24 @@ classdef MainUI < handle
                 filterContainer.toggleVisibility(visible);
             end
 
+            toggleImageFilterContainerVisibility(false);
+            toggleImageProcessorContainerVisibility(false);
+
             function showImageFilterContainer()
-                self.nav.filterButton.set("enable", "on");
-                self.nav.processButton.set("enable", "off");
+                self.nav.filterButton.set("Value", 1);
+                self.nav.processButton.set("Value", 0);
                 toggleImageFilterContainerVisibility(true);
                 toggleImageProcessorContainerVisibility(false);
             end
 
             function showImageProcessorContainer()
-                self.nav.filterButton.set("enable", "off");
-                self.nav.processButton.set("enable", "on");
+                self.nav.filterButton.set("Value", 0);
+                self.nav.processButton.set("Value", 1);
                 toggleImageFilterContainerVisibility(false);
                 toggleImageProcessorContainerVisibility(true);
             end
+
+            showImageFilterContainer();
 
             self.nav.filterButton.set("Callback", @(event, args) showImageFilterContainer());
             self.nav.processButton.set("Callback", @(event, args) showImageProcessorContainer());
@@ -207,7 +214,7 @@ classdef MainUI < handle
             linearTransformationContainer.render();
 
             %% Events Listener
-            negative.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(NegativeTrasnformation.getinstance())));
+            negative.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(NegativeTrasnformation.getInstance())));
 
 
             % Elementary transformation
