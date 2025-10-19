@@ -190,7 +190,7 @@ classdef MainUI < handle
         end
 
         function self = setupImageContainer(self)
-            self.imageContainer = Container(self.parent, 0.2 * self.width, 0, 0.6 * self.width, self.height - self.header.getHeight());
+            self.imageContainer = Container(self.parent, 0.2 * self.width + 20, 0, 0.6 * self.width, self.height - self.header.getHeight());
             self.imageContainer.setBGColor([1 1 1]);
             self.imageContainer.render();
 
