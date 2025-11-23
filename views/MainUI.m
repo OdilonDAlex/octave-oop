@@ -263,6 +263,13 @@ classdef MainUI < handle
 
         function self = setupHeaderEventsListener(self)
             self.header.importButton.set("Callback", @(event_, args) self.setImage());
+            self.header.exportButton.set("Callback", @(event_, args) self.saveImage());
+        end
+
+        function saveImage(self)
+            [file, path] = uiputfile({"*.png;*.jpg;*.jpeg"}, "Sauvegader en tant que...");
+            imwrite(self.getImage(), fullfile(path, file));
+            
         end
 
         function self = setImage(self)
