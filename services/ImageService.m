@@ -1,6 +1,7 @@
 classdef ImageService < handle
     properties
         image;
+        original_image;
     end
 
     methods
@@ -11,28 +12,43 @@ classdef ImageService < handle
             end
         end
 
-        function out = process(self, imageProcessor, params)
+        function out = process(self, imageProcessor, params, keep_original)
             if nargin < 3
-                out = imageProcessor.process(self.image.value);
+                out = imageProcessor.process(self.image);
             else
-                out = imageProcessor.process(self.image.value, params);
+                if nargin == 4 && keep_original
+                    printf("BEFORE: Type of the image: "); disp(class(self.image));
+                    printf("BEFORE: Type of the original_image: "); disp(class(self.original_image));
+                    self = self.setImage(self.original_image);
+                    printf("AFTER: Type of the image: "); disp(class(self.image));
+                    printf("AFTER: Type of the original_image: "); disp(class(self.original_image));
+                end
+                out = imageProcessor.process(self.image, params);
             end
         end
 
-        function setImage(self, image)
+        function self = setImage(self, image)
             self.image = image;
+            self.original_image = Image(image.path);
         end
 
-        function out = filter(self, imageFilter, params)
+        function out = filter(self, imageFilter, params, keep_original)
             if nargin < 3
-                out = imageFilter.filter(self.image.value);
+                out = imageFilter.filter(self.image);
             else
-                out = imageFilter.filter(self.image.value, params);
+                if nargin == 4 && keep_original
+                    self.setImage(self.image_original);
+                end
+                out = imageFilter.filter(self.image, params);
             end
         end
 
         function imageValue = getImage(self)
             imageValue = self.image.value;
+        end
+
+        function self = resetImage(self)
+            self = self.setImage(self.original_image);
         end
     end
 end

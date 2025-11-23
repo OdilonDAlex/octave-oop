@@ -1,4 +1,4 @@
-classdef (Abstract) ImageModifier
+classdef (Abstract) ImageModifier < handle
     properties
     end
 

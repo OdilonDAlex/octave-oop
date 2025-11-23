@@ -48,24 +48,27 @@ classdef Container <  BaseComponent
         end
 
         function render(self)
-            switch(self.itemsAlignment)
-                case "start"
-                    self.renderUsingStartAlignment();
 
-                case "center"
-                    self.renderUsingCenterAlignment();
+            if ~isempty(self.elements)
+                switch(self.itemsAlignment)
+                    case "start"
+                        self.renderUsingStartAlignment();
 
-                case "space-between"
-                    self.renderUsingSpaceBetweenAlignment();
+                    case "center"
+                        self.renderUsingCenterAlignment();
 
-                case "space-around"
-                    self.renderUsingSpaceAroundAlignment();
-                
-                case "end"
-                    self.renderUsingEndAlignment();
+                    case "space-between"
+                        self.renderUsingSpaceBetweenAlignment();
+
+                    case "space-around"
+                        self.renderUsingSpaceAroundAlignment();
+                    
+                    case "end"
+                        self.renderUsingEndAlignment();
+                end
+
+                self.refresh();
             end
-
-            self.refresh();
         end
 
         function renderUsingStartAlignment(self)

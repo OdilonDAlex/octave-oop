@@ -13,26 +13,32 @@ classdef LinearTransformation < ImageProcessor
                 error("Scalar params field is required")
             end
 
+            printf("Linear transformation...\n")
+
             switch(params.operation)
                 case "-"
                     if params.reverse == true
-                        image = params.scalar - image;
+                        image.value = params.scalar - image.value;
                     else
-                        image = image - scalar;
+                        image.value = image.value - scalar;
                     end
                 case "+"
-                    image = image + params.scalar;
+                    printf("Class of image: "); disp(class(image));
+                    printf("\nScalar: %.2f\n", params.scalar);
+                    image.value = image.value + params.scalar;
                 case "*"
                     if params.reverse == true
-                        image = params.scarar * image;
+                        image.value = params.scarar * image.value;
                     else
-                        image = image * params.scarar;
+                        image.value = image.value * params.scarar;
                     end
                 case "/"
-                    image = image / params.scalar;
+                    image.value = image.value / params.scalar;
             end
 
-            out = Image(image);
+            image_ = Image(image.value);
+            image_.setPath(image.path); 
+            out = image_;
         end
     end
 

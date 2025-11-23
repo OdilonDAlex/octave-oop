@@ -48,6 +48,10 @@ classdef MainUI < handle
             % Header
             self.header = Header(self.parent, 0, self.height - 80, self.width, 80);
 
+            % Reset image
+            resetImageBtn = Button(self.parent, "Reset Image", 10, self.height - 60, 120, 40);
+            resetImageBtn.set("Callback", @(event_, args) self.resetImage())
+
             % Nav
             self.nav = Nav(self.parent, 0, 0, 0, 80);
             self.nav.setBGColor([1 1 1]);
@@ -66,9 +70,9 @@ classdef MainUI < handle
 
 
             % Image Modifier Controll
-            imageModifierControllContainer = self.createModifierControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Paramètre");
+            imageModifierControllContainer = self.createIntensityControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Intensité");
 
-            if self.imageService & self.getImage()
+            if self.imageService && self.getImage()
                 self.refreshImage();
             end
 
@@ -115,6 +119,11 @@ classdef MainUI < handle
 
         end
 
+        function resetImage(self)
+            self.imageService = self.imageService.resetImage();
+            imshow(self.getImage(), "Parent", self.imageAx);
+        end
+
         function img = getImage(self)
             img = self.imageService.getImage();
         end
@@ -156,23 +165,25 @@ classdef MainUI < handle
             borderDetectionBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(ConvolutionnalBorderDetectionFilter.getInstance())));
         end
 
-        function self = createModifierControl(self, x, y, width, height, title)
+        function self = createIntensityControl(self, x, y, width, height, title)
 
             container = Container(self.parent, x, y, width, height, "column", 20, "center");
             container.setBGColor([1 1 1]);
 
 
-            %% select
-            select = Select(container.component, 0, 0, 0.9 * width, 40, {
-                "A", "B", "C"
-            });
+            %% slider
+            slider = Slider(container.component, 0, 0, 0.9 * width, 40, -100, 100, 0);
+
+
+            % Process
+            slider.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(IntensityTransformation.getInstance(), (get(slider, "value") / 100) * 255, true)));
 
             %% Title
             title = Text(container.component, title, 0, 0, 0.9 * width, 40);
             title.setBGColor([(242/255) (242/255) (242/255)]);
             title.setColor([(40/255) (42/255) (58/255)]);
 
-            container.append(select);
+            container.append(slider);
             container.append(title);
 
             container.render();
@@ -259,7 +270,7 @@ classdef MainUI < handle
                         {'*.png;*.jpg;*.jpeg;*.bmp;*.gif', 'Fichiers image (*.png, *.jpg, *.jpeg, *.bmp, *.gif)'},
                         'Sélectionnez une image');
 
-            self.imageService.setImage(Image(strcat(path, file)));
+            self.imageService = self.imageService.setImage(Image(strcat(path, file)));
             self.refreshImage();
         end
 
@@ -274,9 +285,10 @@ classdef MainUI < handle
         end
 
         function self = refreshImage(self, image)
-        
+
+            printf("LOG: refreshImage : Image type: "); disp(class(image));
             if nargin > 1
-                self.imageService.setImage(image);
+                self.imageService = self.imageService.setImage(image);
             end
 
             imshow(self.getImage(), "Parent", self.imageAx);

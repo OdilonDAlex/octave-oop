@@ -21,9 +21,9 @@ classdef (Abstract) ImageFilter < ImageModifier
             end
 
             if nargin < 3
-                out = self.apply(image);
+                out = self.apply(image.value);
             else
-                out = self.apply(image, params);
+                out = self.apply(image.value, params);
             end
         end
     end
