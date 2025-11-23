@@ -19,7 +19,7 @@ classdef ConstrastTransformation < LinearTransformation
                 error("Invalid parameters");
             end
 
-            out = ConstrastTransformation.linearTransform(image, struct("operation", "+", "scalar", params));
+            out = ConstrastTransformation.linearTransform(image, struct("operation", "*", "scalar", params, "reverse", false));
         end
     end
 

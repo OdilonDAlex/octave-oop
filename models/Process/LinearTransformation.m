@@ -28,9 +28,9 @@ classdef LinearTransformation < ImageProcessor
                     image.value = image.value + params.scalar;
                 case "*"
                     if params.reverse == true
-                        image.value = params.scarar * image.value;
+                        image.value = params.scalar * image.value;
                     else
-                        image.value = image.value * params.scarar;
+                        image.value = image.value * params.scalar;
                     end
                 case "/"
                     image.value = image.value / params.scalar;

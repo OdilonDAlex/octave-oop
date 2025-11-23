@@ -9,6 +9,8 @@ classdef MainUI < handle
         header;
         rightSide;
         nav;
+        intensityControl;
+        constrastControl;
         imageService = ImageService();
         imageContainer;
         imageAx;
@@ -63,15 +65,22 @@ classdef MainUI < handle
             % Create Image process Contrainer
             [linearTransformationTitle, linearTransformationContainer, elementaryTransformationTitle, elementaryTransformationContainer] = self.createImageProcessorContainer(0, self.header.getY() - 40, 0.2 * self.width);
 
-            
 
             % Image container
             self.setupImageContainer();
 
 
-            % Image Modifier Controll
-            imageModifierControllContainer = self.createIntensityControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Intensité");
+            % Image IntensityControl
+            self.intensityControl = self.createIntensityControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Intensité");
 
+
+            % Image ConstrastControl
+            self.constrastControl = self.createContrastControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Contraste");
+
+            % Hide controls by defaults
+            self.hideControls();
+            
+            
             if self.imageService && self.getImage()
                 self.refreshImage();
             end
@@ -84,6 +93,7 @@ classdef MainUI < handle
             self.nav.filterButton.set("Value", 1);
 
             function toggleImageProcessorContainerVisibility(visible)
+                self.hideControls();
                 linearTransformationTitle.toggleVisibility(visible);
                 linearTransformationContainer.toggleVisibility(visible);
                 elementaryTransformationTitle.toggleVisibility(visible);
@@ -91,6 +101,7 @@ classdef MainUI < handle
             end
 
             function toggleImageFilterContainerVisibility(visible)
+                self.hideControls();
                 convFilterTitle.toggleVisibility(visible);
                 filterContainer.toggleVisibility(visible);
             end
@@ -165,7 +176,7 @@ classdef MainUI < handle
             borderDetectionBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(ConvolutionnalBorderDetectionFilter.getInstance())));
         end
 
-        function self = createIntensityControl(self, x, y, width, height, title)
+        function container = createIntensityControl(self, x, y, width, height, title)
 
             container = Container(self.parent, x, y, width, height, "column", 20, "center");
             container.setBGColor([1 1 1]);
@@ -177,6 +188,30 @@ classdef MainUI < handle
 
             % Process
             slider.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(IntensityTransformation.getInstance(), (get(slider, "value") / 100) * 255, true)));
+
+            %% Title
+            title = Text(container.component, title, 0, 0, 0.9 * width, 40);
+            title.setBGColor([(242/255) (242/255) (242/255)]);
+            title.setColor([(40/255) (42/255) (58/255)]);
+
+            container.append(slider);
+            container.append(title);
+
+            container.render();
+        end
+
+        function container = createContrastControl(self, x, y, width, height, title)
+
+            container = Container(self.parent, x, y, width, height, "column", 20, "center");
+            container.setBGColor([1 1 1]);
+
+
+            %% slider
+            slider = Slider(container.component, 0, 0, 0.9 * width, 40, -2, 2, 0);
+
+
+            % Process
+            slider.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(ConstrastTransformation.getInstance(), get(slider, "value"), true)));
 
             %% Title
             title = Text(container.component, title, 0, 0, 0.9 * width, 40);
@@ -212,11 +247,6 @@ classdef MainUI < handle
             contrast = Button(linearTransformationContainer.component, "Contrast", 0, 0, 0.9 * width, 40);
             intensity = Button(linearTransformationContainer.component, "Intensité", 0, 0, 0.9 * width, 40);
 
-            function sayHello(obj, event)
-                msgbox("Negative button clicked!");
-            end
-
-            negative.set("Callback", @sayHello);
 
             linearTransformationContainer.append(negative);
             linearTransformationContainer.append(contrast);
@@ -226,7 +256,8 @@ classdef MainUI < handle
 
             %% Events Listener
             negative.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(NegativeTrasnformation.getInstance())));
-
+            intensity.set("Callback", @(event_, args) self.toggleIntensityControlVisibility(true));
+            contrast.set("Callback", @(event_, args) self.toggleContrastControlVisibility(true));
 
             % Elementary transformation
             elementaryTransformationTitle = Text(self.parent, "Transformation Elementaire", x, linearTransformationContainer.getY() - 40, width, 40);
@@ -298,8 +329,22 @@ classdef MainUI < handle
                 self.imageService = self.imageService.setImage(image);
             end
 
-            imshow(self.getImage(), "Parent", self.imageAx);
-           
+            imshow(self.getImage(), "Parent", self.imageAx);           
+        end
+
+        function toggleIntensityControlVisibility(self, visible)
+            self.hideControls();
+            self.intensityControl.toggleVisibility(visible);
+        end
+
+        function toggleContrastControlVisibility(self, visible);
+            self.hideControls();
+            self.constrastControl.toggleVisibility(visible);
+        end
+
+        function hideControls(self)
+            self.intensityControl.toggleVisibility(false);
+            self.constrastControl.toggleVisibility(false);
         end
     end
 end
