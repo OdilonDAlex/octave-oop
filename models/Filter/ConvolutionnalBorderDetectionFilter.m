@@ -37,6 +37,7 @@ classdef ConvolutionnalBorderDetectionFilter < ConvolutionnalFilter
                     kernel = [0, 1, 0; 1, -4, 1; 0, 1, 0];
             end
 
+            printf("CONVOLUTIOn_BORDER_DETECTION: image type: "); disp(class(image));
             out = ConvolutionnalBorderDetectionFilter.convFilter(image, kernel);
         end
     end

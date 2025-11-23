@@ -13,7 +13,9 @@ classdef ConvolutionnalFilter < ImageFilter
 
         function out = convFilter(image, kernel)
             disp(kernel);
-            out = Image(conv2(double(rgb2gray(image)), kernel, 'same'));
+            image_ = Image(conv2(double(rgb2gray(image.value)), kernel, 'same'));
+            image_.setPath(image.path);
+            out = image_;
         end
     end
 

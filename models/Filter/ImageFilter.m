@@ -20,10 +20,12 @@ classdef (Abstract) ImageFilter < ImageModifier
                 error('Image argument is mandatory')
             end
 
+            printf("IMAGE FILTER: image type :"); disp(class(image));
+
             if nargin < 3
-                out = self.apply(image.value);
+                out = self.apply(image);
             else
-                out = self.apply(image.value, params);
+                out = self.apply(image, params);
             end
         end
     end
