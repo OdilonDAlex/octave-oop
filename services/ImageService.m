@@ -37,7 +37,7 @@ classdef ImageService < handle
                 out = imageFilter.filter(self.image);
             else
                 if nargin == 4 && keep_original
-                    self.setImage(self.image_original);
+                    self = self.setImage(self.original_image);
                 end
                 out = imageFilter.filter(self.image, params);
             end

@@ -23,8 +23,18 @@ classdef ConvolutionnalBorderDetectionFilter < ConvolutionnalFilter
             if nargin == 2
                 convFilterMethod = "sobel";
             else
-                convFilterMethod = tolower(params);
+                if params == 1
+                    convFilterMethod = "laplacian";
+                elseif params == 2
+                    convFilterMethod = "prewitt";
+                elseif params == 3
+                    convFilterMethod = "sobel";
+                else
+                    convFilterMethod = tolower(params);
+                end
             end
+
+            printf("CUSTOM BORDER DETECTION"); disp(convFilterMethod);
 
             switch(convFilterMethod)
                 case "sobel"

@@ -10,7 +10,7 @@ classdef Image < handle
                 self.path = param;
                 self.value = imread(param);
             else
-                self.value = param; % arg n'est pas le path de l'image
+                self.value = param;
             end
 
         end

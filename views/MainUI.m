@@ -15,6 +15,7 @@ classdef MainUI < handle
         constrastControl;
         resizeControl;
         rotateControl;
+        kernelControl;
         imageService = ImageService();
         imageContainer;
         imageAx;
@@ -41,13 +42,15 @@ classdef MainUI < handle
         end
 
         function self = createLayout(self)
-            printf("UI class image Service Image: %s\n", class(self.imageService.image));
 
             ScreenWidth = get(0,'screensize')(3);
             ScreenHeight = get(0,'screensize')(4);
             self.xPos = (ScreenWidth - self.width) / 2;
             self.yPos = (ScreenHeight - self.height) / 2;
             self.parent = figure("Name", self.title, "NumberTitle", "off", "Menubar", "None", "Position", [self.xPos self.yPos self.width self.height]);
+
+            set(gcf, "Resize", "off");
+            
             position = self.getParentPosition();
             width = position(3);
 
@@ -87,6 +90,10 @@ classdef MainUI < handle
 
             % Image Rotation
             self.rotateControl = self.createRotateControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Valeur ( en ° )");
+
+
+            % Custom border detection kernel
+            self.kernelControl = self.createCustomKernelControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Noyau");
 
             % Hide controls by defaults
             self.hideControls();
@@ -185,6 +192,8 @@ classdef MainUI < handle
             smoothFilterBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(SmoothFilter.getInstance())));
 
             borderDetectionBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(ConvolutionnalBorderDetectionFilter.getInstance())));
+
+            customConvFilter.set("Callback", @(event_, args) self.toggleCustomKernelVisibility(true));
         end
 
         function container = createIntensityControl(self, x, y, width, height, title)
@@ -254,6 +263,32 @@ classdef MainUI < handle
             title.setColor([(40/255) (42/255) (58/255)]);
 
             container.append(slider);
+            container.append(title);
+
+            container.render();
+        end
+
+        function container = createCustomKernelControl(self, x, y, width, height, title)
+
+            container = Container(self.parent, x, y, width, height, "column", 20, "center");
+            container.setBGColor([1 1 1]);
+
+
+            %% slider
+            select = Select(container.component, 0, 0, 0.9 * width, 40, {
+                "laplacian", "prewitt", "sobel"
+            });
+
+
+            % Process
+            select.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(ConvolutionnalBorderDetectionFilter.getInstance(), get(select, "value"), true)));
+
+            %% Title
+            title = Text(container.component, title, 0, 0, 0.9 * width, 40);
+            title.setBGColor([(242/255) (242/255) (242/255)]);
+            title.setColor([(40/255) (42/255) (58/255)]);
+
+            container.append(select);
             container.append(title);
 
             container.render();
@@ -409,7 +444,7 @@ classdef MainUI < handle
             new_image.setPath(self.imageService.image.path);
 
             self.refreshImage(new_image);
-            
+
         end
 
         function self = refreshImage(self, image)
@@ -442,11 +477,17 @@ classdef MainUI < handle
             self.rotateControl.toggleVisibility(visible);
         end
 
+        function toggleCustomKernelVisibility(self, visible)
+            self.hideControls();
+            self.kernelControl.toggleVisibility(visible);
+        end
+
         function hideControls(self)
             self.intensityControl.toggleVisibility(false);
             self.constrastControl.toggleVisibility(false);
             self.resizeControl.toggleVisibility(false);
             self.rotateControl.toggleVisibility(false);
+            self.kernelControl.toggleVisibility(false);
         end
     end
 end

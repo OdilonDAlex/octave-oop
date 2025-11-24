@@ -2,7 +2,7 @@ pkg load image
 
 graphics_toolkit("qt");
 
-addpath("./Utils");
+addpath("./utils");
 addpath('./models');
 addpath('./models/Filter');
 addpath('./models/Process');
