@@ -9,6 +9,8 @@ classdef MainUI < handle
         header;
         rightSide;
         nav;
+        xPos;
+        yPos;
         intensityControl;
         constrastControl;
         resizeControl;
@@ -43,9 +45,9 @@ classdef MainUI < handle
 
             ScreenWidth = get(0,'screensize')(3);
             ScreenHeight = get(0,'screensize')(4);
-            xPos = (ScreenWidth - self.width) / 2;
-            yPos = (ScreenHeight - self.height) / 2;
-            self.parent = figure("Name", self.title, "NumberTitle", "off", "Menubar", "None", "Position", [xPos yPos self.width self.height]);
+            self.xPos = (ScreenWidth - self.width) / 2;
+            self.yPos = (ScreenHeight - self.height) / 2;
+            self.parent = figure("Name", self.title, "NumberTitle", "off", "Menubar", "None", "Position", [self.xPos self.yPos self.width self.height]);
             position = self.getParentPosition();
             width = position(3);
 
@@ -351,6 +353,8 @@ classdef MainUI < handle
 
             rotationBtn.set("Callback", @(event_, args) self.toggleRotateControlVisibility(true));
 
+            cutBtn.set("Callback", @(event_, args) self.cropImage());
+
             elementaryTransformationContainer.render();
 
         end
@@ -390,6 +394,24 @@ classdef MainUI < handle
             self.imageContainer.render();
         end
 
+        function cropImage(self)
+            h = figure("Name", "Crop Image", "NumberTitle", "off", "menubar", "None", "Position", [self.xPos self.yPos self.width self.height]);
+
+            tmp_axes = axes("Parent", h, "Position", [0 0 1 1]);
+
+            imshow(self.getImage(), "Parent", tmp_axes);
+
+            response = imcrop();
+
+            close(h);
+
+            new_image = Image(response);
+            new_image.setPath(self.imageService.image.path);
+
+            self.refreshImage(new_image);
+            
+        end
+
         function self = refreshImage(self, image)
 
             printf("LOG: refreshImage : Image type: "); disp(class(image));
@@ -397,7 +419,7 @@ classdef MainUI < handle
                 self.imageService = self.imageService.setImage(image);
             end
 
-            imshow(self.getImage(), "Parent", self.imageAx);           
+            imshow(self.getImage(), "Parent", self.imageAx);       
         end
 
         function toggleIntensityControlVisibility(self, visible)

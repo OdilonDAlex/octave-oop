@@ -1,5 +1,7 @@
 pkg load image
 
+graphics_toolkit("qt");
+
 addpath("./Utils");
 addpath('./models');
 addpath('./models/Filter');
