@@ -207,7 +207,7 @@ classdef MainUI < handle
 
 
             %% slider
-            slider = Slider(container.component, 0, 0, 0.9 * width, 40, -2, 2, 0);
+            slider = Slider(container.component, 0, 0, 0.9 * width, 40, 0, 2, 1);
 
 
             % Process
