@@ -12,6 +12,7 @@ classdef MainUI < handle
         intensityControl;
         constrastControl;
         resizeControl;
+        rotateControl;
         imageService = ImageService();
         imageContainer;
         imageAx;
@@ -80,6 +81,10 @@ classdef MainUI < handle
 
             % Image ResizeControl
             self.resizeControl =  self.createResizeControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Valeur");
+
+
+            % Image Rotation
+            self.rotateControl = self.createRotateControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Valeur ( en ° )");
 
             % Hide controls by defaults
             self.hideControls();
@@ -228,7 +233,7 @@ classdef MainUI < handle
             container.render();
         end
 
-         function container = createResizeControl(self, x, y, width, height, title)
+        function container = createResizeControl(self, x, y, width, height, title)
 
             container = Container(self.parent, x, y, width, height, "column", 20, "center");
             container.setBGColor([1 1 1]);
@@ -240,6 +245,30 @@ classdef MainUI < handle
 
             % Process
             slider.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(Resize.getInstance(), get(slider, "value"), true)));
+
+            %% Title
+            title = Text(container.component, title, 0, 0, 0.9 * width, 40);
+            title.setBGColor([(242/255) (242/255) (242/255)]);
+            title.setColor([(40/255) (42/255) (58/255)]);
+
+            container.append(slider);
+            container.append(title);
+
+            container.render();
+        end
+
+        function container = createRotateControl(self, x, y, width, height, title)
+
+            container = Container(self.parent, x, y, width, height, "column", 20, "center");
+            container.setBGColor([1 1 1]);
+
+
+            %% slider
+            slider = Slider(container.component, 0, 0, 0.9 * width, 40, -180, 180, 0);
+
+
+            % Process
+            slider.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(Rotation.getInstance(), get(slider, "value"), true)));
 
             %% Title
             title = Text(container.component, title, 0, 0, 0.9 * width, 40);
@@ -320,6 +349,8 @@ classdef MainUI < handle
 
             reflexionYBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(ReflexionTransformation.getInstance(), "vertical")));
 
+            rotationBtn.set("Callback", @(event_, args) self.toggleRotateControlVisibility(true));
+
             elementaryTransformationContainer.render();
 
         end
@@ -384,10 +415,16 @@ classdef MainUI < handle
             self.resizeControl.toggleVisibility(visible);
         end
 
+        function toggleRotateControlVisibility(self, visible)
+            self.hideControls();
+            self.rotateControl.toggleVisibility(visible);
+        end
+
         function hideControls(self)
             self.intensityControl.toggleVisibility(false);
             self.constrastControl.toggleVisibility(false);
             self.resizeControl.toggleVisibility(false);
+            self.rotateControl.toggleVisibility(false);
         end
     end
 end

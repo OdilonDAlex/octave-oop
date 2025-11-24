@@ -6,7 +6,7 @@ classdef ElementaryTransformation < ImageProcessor
                 case "transposition"
                     edited = image.value';
                 case "rotation"
-                    edited = rot90(image.value, params.value);
+                    edited = imrotate(image.value, params.value);
                 case "flip"
                     if strcmpi(params.value, "horizontal")
                         edited = fliplr(image.value);
