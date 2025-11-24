@@ -301,18 +301,24 @@ classdef MainUI < handle
             elementaryTransformationContainer.setItemsAlignment("space-around");
 
             %% Options
-            reflexionBtn = Button(elementaryTransformationContainer.component, "Reflexion", 0, 0, 0.9 * width, 40);
+            reflexionYBtn = Button(elementaryTransformationContainer.component, "Reflexion Y", 0, 0, 0.9 * width, 40);
+            reflexionXBtn = Button(elementaryTransformationContainer.component, "Reflexion X", 0, 0, 0.9 * width, 40);
             rotationBtn = Button(elementaryTransformationContainer.component, "Rotation", 0, 0, 0.9 * width, 40);
             cutBtn = Button(elementaryTransformationContainer.component, "Couper", 0, 0, 0.9 * width, 40);
             resizeBtn = Button(elementaryTransformationContainer.component, "Redimensionner", 0, 0, 0.9 * width, 40);
 
-            elementaryTransformationContainer.append(reflexionBtn);
+            elementaryTransformationContainer.append(reflexionYBtn);
+            elementaryTransformationContainer.append(reflexionXBtn);
             elementaryTransformationContainer.append(rotationBtn);
             elementaryTransformationContainer.append(cutBtn);
             elementaryTransformationContainer.append(resizeBtn);
 
             % Event Listener
             resizeBtn.set("Callback", @(event_, args) self.toggleResizeControlVisibility(true));
+
+            reflexionXBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(ReflexionTransformation.getInstance())));
+
+            reflexionYBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(ReflexionTransformation.getInstance(), "vertical")));
 
             elementaryTransformationContainer.render();
 
