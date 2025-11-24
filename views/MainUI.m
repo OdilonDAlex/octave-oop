@@ -11,6 +11,7 @@ classdef MainUI < handle
         nav;
         intensityControl;
         constrastControl;
+        resizeControl;
         imageService = ImageService();
         imageContainer;
         imageAx;
@@ -51,7 +52,7 @@ classdef MainUI < handle
             self.header = Header(self.parent, 0, self.height - 80, self.width, 80);
 
             % Reset image
-            resetImageBtn = Button(self.parent, "Reset Image", 10, self.height - 60, 120, 40);
+            resetImageBtn = Button(self.parent, "Restaurer", 10, self.height - 60, 120, 40);
             resetImageBtn.set("Callback", @(event_, args) self.resetImage())
 
             % Nav
@@ -76,6 +77,9 @@ classdef MainUI < handle
 
             % Image ConstrastControl
             self.constrastControl = self.createContrastControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Contraste");
+
+            % Image ResizeControl
+            self.resizeControl =  self.createResizeControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Valeur");
 
             % Hide controls by defaults
             self.hideControls();
@@ -224,6 +228,30 @@ classdef MainUI < handle
             container.render();
         end
 
+         function container = createResizeControl(self, x, y, width, height, title)
+
+            container = Container(self.parent, x, y, width, height, "column", 20, "center");
+            container.setBGColor([1 1 1]);
+
+
+            %% slider
+            slider = Slider(container.component, 0, 0, 0.9 * width, 40, 0, 1, 1);
+
+
+            % Process
+            slider.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(Resize.getInstance(), get(slider, "value"), true)));
+
+            %% Title
+            title = Text(container.component, title, 0, 0, 0.9 * width, 40);
+            title.setBGColor([(242/255) (242/255) (242/255)]);
+            title.setColor([(40/255) (42/255) (58/255)]);
+
+            container.append(slider);
+            container.append(title);
+
+            container.render();
+        end
+
 
         function [linearTransformationTitle, linearTransformationContainer, elementaryTransformationTitle, elementaryTransformationContainer] = createImageProcessorContainer(self, x, y, width)
 
@@ -283,6 +311,9 @@ classdef MainUI < handle
             elementaryTransformationContainer.append(cutBtn);
             elementaryTransformationContainer.append(resizeBtn);
 
+            % Event Listener
+            resizeBtn.set("Callback", @(event_, args) self.toggleResizeControlVisibility(true));
+
             elementaryTransformationContainer.render();
 
         end
@@ -337,14 +368,20 @@ classdef MainUI < handle
             self.intensityControl.toggleVisibility(visible);
         end
 
-        function toggleContrastControlVisibility(self, visible);
+        function toggleContrastControlVisibility(self, visible)
             self.hideControls();
             self.constrastControl.toggleVisibility(visible);
+        end
+
+        function toggleResizeControlVisibility(self, visible)
+            self.hideControls();
+            self.resizeControl.toggleVisibility(visible);
         end
 
         function hideControls(self)
             self.intensityControl.toggleVisibility(false);
             self.constrastControl.toggleVisibility(false);
+            self.resizeControl.toggleVisibility(false);
         end
     end
 end

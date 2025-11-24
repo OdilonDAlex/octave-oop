@@ -4,20 +4,22 @@ classdef ElementaryTransformation < ImageProcessor
         function out = geometricTransformation(image, params)
             switch(params.operation)
                 case "transposition"
-                    edited = image';
+                    edited = image.value';
                 case "rotation"
-                    edited = rot90(image, params.value);
+                    edited = rot90(image.value, params.value);
                 case "flip"
                     if strcmpi(params.value, "horizontal")
-                        edited = fliplr(image);
+                        edited = fliplr(image.value);
                     else
-                        edited = flipud(image);
+                        edited = flipud(image.value);
                     end       
                 case "resize"
-                    edited = imresize(image, params.value);
+                    edited = imresize(image.value, params.value);
             end
 
-            out = Image(edited);
+            image_ = Image(edited);
+            image_.setPath(image.path);
+            out = image_;
         end
     end
 

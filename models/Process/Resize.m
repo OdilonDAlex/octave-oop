@@ -18,7 +18,7 @@ classdef Resize < ElementaryTransformation
                 error("Invalid parameters");
             end
 
-            out = ReflexionTransformation.geometricTransformation(image, struct("operation", "resize", "value", params));
+            out = Resize.geometricTransformation(image, struct("operation", "resize", "value", params));
         end
     end
 end
