@@ -10,7 +10,7 @@ classdef Nav < BaseComponent
     methods
         function self = Nav(parent, x, y, width, height)
             container = Container(parent, x, y, width, height, "row", 20, "center");
-            container.setBGColor([1 1 1]);
+            container.setBGColor([0.96 0.97 0.98]);
             container.setItemsAlignment("center");
             self.component = container.component;
 
@@ -27,12 +27,12 @@ classdef Nav < BaseComponent
         function createButtons(self)
 
             self.filterButton = Button(self.component, "Filtrer", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight(), true);
-            self.filterButton.setColor([(40/255) (42/255) (58/255)]);
-            self.filterButton.setBGColor([(242/255) (242/255) (242/255)]);
+            self.filterButton.setColor([0.98 0.98 0.99]);
+            self.filterButton.setBGColor([0.25 0.50 0.85]);
 
             self.processButton = Button(self.component, "Traiter", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight(), true);
-            self.processButton.setColor([(40/255) (42/255) (58/255)]);
-            self.processButton.setBGColor([(242/255) (242/255) (242/255)]);
+            self.processButton.setColor([0.98 0.98 0.99]);
+            self.processButton.setBGColor([0.25 0.50 0.85]);
 
             % self.modifyButton = Button(self.component, "Modifier", 0, 0, Utils.getButtonWidth(), Utils.getButtonHeight());
             % self.modifyButton.setColor([1 1 1]);

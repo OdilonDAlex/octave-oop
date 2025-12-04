@@ -59,6 +59,8 @@ classdef MainUI < handle
 
             % Reset image
             resetImageBtn = Button(self.parent, "Restaurer", 10, self.height - 60, 120, 40);
+            resetImageBtn.setColor([0.98 0.98 0.99]);
+            resetImageBtn.setBGColor([0.20 0.70 0.55]);
             resetImageBtn.set("Callback", @(event_, args) self.resetImage())
 
             % Nav
@@ -67,7 +69,7 @@ classdef MainUI < handle
             self.nav.setXY((self.width - self.nav.getWidth()) / 2, 20);
 
             % Create Image Filter Container
-            [convFilterTitle, filterContainer] = self.createImageFilterContainer(0, self.header.getY() - 40, 0.2 * self.width);
+            [convFilterTitle, filterContainer, channelIsolationTitle, channelIsolationContainer] = self.createImageFilterContainer(0, self.header.getY() - 40, 0.2 * self.width);
 
             % Create Image process Contrainer
             [linearTransformationTitle, linearTransformationContainer, elementaryTransformationTitle, elementaryTransformationContainer] = self.createImageProcessorContainer(0, self.header.getY() - 40, 0.2 * self.width);
@@ -122,6 +124,8 @@ classdef MainUI < handle
                 self.hideControls();
                 convFilterTitle.toggleVisibility(visible);
                 filterContainer.toggleVisibility(visible);
+                channelIsolationTitle.toggleVisibility(visible);
+                channelIsolationContainer.toggleVisibility(visible);
             end
 
             toggleImageFilterContainerVisibility(false);
@@ -161,12 +165,12 @@ classdef MainUI < handle
             position = get(self.parent, "Position");
         end
 
-        function [convFilterTitle, filterContainer] =  createImageFilterContainer(self, x, y, width)
+        function [convFilterTitle, filterContainer, channelIsolationTitle, channelIsolationContainer] =  createImageFilterContainer(self, x, y, width)
             % Convolutionnal filter
             %% Title
             convFilterTitle = Text(self.parent, "Filtre de Convolution", x, y, width, 40);
-            convFilterTitle.setBGColor([(242/255) (242/255) (242/255)]);
-            convFilterTitle.setColor([(40/255) (42/255) (58/255)]);
+            convFilterTitle.setBGColor([0.93 0.94 0.96]);
+            convFilterTitle.setColor([0.15 0.16 0.20]);
 
             convFilterTitle.setX(convFilterTitle.getX() + 20);
             convFilterTitle.refresh();
@@ -174,13 +178,13 @@ classdef MainUI < handle
 
             filterContainer = Container(self.parent, x, convFilterTitle.getY() - 200, width, 200);
             filterContainer.setDirection("column");
-            filterContainer.setBGColor([(40/255) (42/255) (58/255)]);
+            filterContainer.setBGColor([0.18 0.24 0.35]);
             filterContainer.setItemsAlignment("space-around");
 
             %% Options
-            borderDetectionBtn = Button(filterContainer.component, "Detection de bordure", 0, 0, 0.9 * width, 40);
-            smoothFilterBtn = Button(filterContainer.component, "Lisser", 0, 0, 0.9 * width, 40);
-            customConvFilter = Button(filterContainer.component, "Noyau personnalisé", 0, 0, 0.9 * width, 40);
+            borderDetectionBtn = Button(filterContainer.component, "Detection de bordure", 0, 0, 0.85 * width, 40);
+            smoothFilterBtn = Button(filterContainer.component, "Lisser", 0, 0, 0.85 * width, 40);
+            customConvFilter = Button(filterContainer.component, "Noyau personnalisé", 0, 0, 0.85 * width, 40);
 
             filterContainer.append(customConvFilter);
             filterContainer.append(smoothFilterBtn);
@@ -194,12 +198,40 @@ classdef MainUI < handle
             borderDetectionBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.filter(ConvolutionnalBorderDetectionFilter.getInstance())));
 
             customConvFilter.set("Callback", @(event_, args) self.toggleCustomKernelVisibility(true));
+
+            % Channel Isolation
+            channelIsolationTitle = Text(self.parent, "Isolation de Cannaux", x, filterContainer.getY() - 40, width, 40);
+            channelIsolationTitle.setBGColor([0.93 0.94 0.96]);
+            channelIsolationTitle.setColor([0.15 0.16 0.20]);
+            channelIsolationTitle.setX(channelIsolationTitle.getX() + 20);
+            channelIsolationTitle.refresh();
+
+            channelIsolationContainer = Container(self.parent, x, channelIsolationTitle.getY() - 200, width, 200);
+            channelIsolationContainer.setDirection("column");
+            channelIsolationContainer.setBGColor([0.18 0.24 0.35]);
+            channelIsolationContainer.setItemsAlignment("space-around");
+
+            %% Options
+            redChannelBtn = Button(channelIsolationContainer.component, "Canal Rouge", 0, 0, 0.85 * width, 40);
+            greenChannelBtn = Button(channelIsolationContainer.component, "Canal Vert", 0, 0, 0.85 * width, 40);
+            blueChannelBtn = Button(channelIsolationContainer.component, "Canal Bleu", 0, 0, 0.85 * width, 40);
+
+            channelIsolationContainer.append(redChannelBtn);
+            channelIsolationContainer.append(greenChannelBtn);
+            channelIsolationContainer.append(blueChannelBtn);
+
+            % Event Listener
+            redChannelBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(RedChannelFilter.getInstance())));
+            greenChannelBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(GreenChannelFilter.getInstance())));
+            blueChannelBtn.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(BlueChannelFilter.getInstance())));
+
+            channelIsolationContainer.render();
         end
 
         function container = createIntensityControl(self, x, y, width, height, title)
 
             container = Container(self.parent, x, y, width, height, "column", 20, "center");
-            container.setBGColor([1 1 1]);
+            container.setBGColor([0.96 0.97 0.98]);
 
 
             %% slider
@@ -211,8 +243,8 @@ classdef MainUI < handle
 
             %% Title
             title = Text(container.component, title, 0, 0, 0.9 * width, 40);
-            title.setBGColor([(242/255) (242/255) (242/255)]);
-            title.setColor([(40/255) (42/255) (58/255)]);
+            title.setBGColor([0.93 0.94 0.96]);
+            title.setColor([0.15 0.16 0.20]);
 
             container.append(slider);
             container.append(title);
@@ -223,7 +255,7 @@ classdef MainUI < handle
         function container = createContrastControl(self, x, y, width, height, title)
 
             container = Container(self.parent, x, y, width, height, "column", 20, "center");
-            container.setBGColor([1 1 1]);
+            container.setBGColor([0.96 0.97 0.98]);
 
 
             %% slider
@@ -235,8 +267,8 @@ classdef MainUI < handle
 
             %% Title
             title = Text(container.component, title, 0, 0, 0.9 * width, 40);
-            title.setBGColor([(242/255) (242/255) (242/255)]);
-            title.setColor([(40/255) (42/255) (58/255)]);
+            title.setBGColor([0.93 0.94 0.96]);
+            title.setColor([0.15 0.16 0.20]);
 
             container.append(slider);
             container.append(title);
@@ -247,7 +279,7 @@ classdef MainUI < handle
         function container = createResizeControl(self, x, y, width, height, title)
 
             container = Container(self.parent, x, y, width, height, "column", 20, "center");
-            container.setBGColor([1 1 1]);
+            container.setBGColor([0.96 0.97 0.98]);
 
 
             %% slider
@@ -259,8 +291,8 @@ classdef MainUI < handle
 
             %% Title
             title = Text(container.component, title, 0, 0, 0.9 * width, 40);
-            title.setBGColor([(242/255) (242/255) (242/255)]);
-            title.setColor([(40/255) (42/255) (58/255)]);
+            title.setBGColor([0.93 0.94 0.96]);
+            title.setColor([0.15 0.16 0.20]);
 
             container.append(slider);
             container.append(title);
@@ -271,7 +303,7 @@ classdef MainUI < handle
         function container = createCustomKernelControl(self, x, y, width, height, title)
 
             container = Container(self.parent, x, y, width, height, "column", 20, "center");
-            container.setBGColor([1 1 1]);
+            container.setBGColor([0.96 0.97 0.98]);
 
 
             %% slider
@@ -285,8 +317,8 @@ classdef MainUI < handle
 
             %% Title
             title = Text(container.component, title, 0, 0, 0.9 * width, 40);
-            title.setBGColor([(242/255) (242/255) (242/255)]);
-            title.setColor([(40/255) (42/255) (58/255)]);
+            title.setBGColor([0.93 0.94 0.96]);
+            title.setColor([0.15 0.16 0.20]);
 
             container.append(select);
             container.append(title);
@@ -297,7 +329,7 @@ classdef MainUI < handle
         function container = createRotateControl(self, x, y, width, height, title)
 
             container = Container(self.parent, x, y, width, height, "column", 20, "center");
-            container.setBGColor([1 1 1]);
+            container.setBGColor([0.96 0.97 0.98]);
 
 
             %% slider
@@ -309,8 +341,8 @@ classdef MainUI < handle
 
             %% Title
             title = Text(container.component, title, 0, 0, 0.9 * width, 40);
-            title.setBGColor([(242/255) (242/255) (242/255)]);
-            title.setColor([(40/255) (42/255) (58/255)]);
+            title.setBGColor([0.93 0.94 0.96]);
+            title.setColor([0.15 0.16 0.20]);
 
             container.append(slider);
             container.append(title);
@@ -324,8 +356,8 @@ classdef MainUI < handle
             % Linear Transformation
             %% Title
             linearTransformationTitle = Text(self.parent, "Transformation Linéaire", x, y, width, 40);
-            linearTransformationTitle.setBGColor([(242/255) (242/255) (242/255)]);
-            linearTransformationTitle.setColor([(40/255) (42/255) (58/255)]);
+            linearTransformationTitle.setBGColor([0.93 0.94 0.96]);
+            linearTransformationTitle.setColor([0.15 0.16 0.20]);
 
             linearTransformationTitle.setX(linearTransformationTitle.getX() + 20);
             linearTransformationTitle.refresh();
@@ -333,13 +365,13 @@ classdef MainUI < handle
 
             linearTransformationContainer = Container(self.parent, x, linearTransformationTitle.getY() - 200, width, 200);
             linearTransformationContainer.setDirection("column");
-            linearTransformationContainer.setBGColor([(40/255) (42/255) (58/255)]);
+            linearTransformationContainer.setBGColor([0.18 0.24 0.35]);
             linearTransformationContainer.setItemsAlignment("space-around");
 
             %% Options
-            negative = Button(linearTransformationContainer.component, "Négative", 0, 0, 0.9 * width, 40);
-            contrast = Button(linearTransformationContainer.component, "Contrast", 0, 0, 0.9 * width, 40);
-            intensity = Button(linearTransformationContainer.component, "Intensité", 0, 0, 0.9 * width, 40);
+            negative = Button(linearTransformationContainer.component, "Négative", 0, 0, 0.85 * width, 40);
+            contrast = Button(linearTransformationContainer.component, "Contrast", 0, 0, 0.85 * width, 40);
+            intensity = Button(linearTransformationContainer.component, "Intensité", 0, 0, 0.85 * width, 40);
 
 
             linearTransformationContainer.append(negative);
@@ -355,23 +387,23 @@ classdef MainUI < handle
 
             % Elementary transformation
             elementaryTransformationTitle = Text(self.parent, "Transformation Elementaire", x, linearTransformationContainer.getY() - 40, width, 40);
-            elementaryTransformationTitle.setBGColor([(242/255) (242/255) (242/255)]);
-            elementaryTransformationTitle.setColor([(40/255) (42/255) (58/255)]);
+            elementaryTransformationTitle.setBGColor([0.93 0.94 0.96]);
+            elementaryTransformationTitle.setColor([0.15 0.16 0.20]);
             elementaryTransformationTitle.setX(elementaryTransformationTitle.getX() + 20);
             elementaryTransformationTitle.refresh();
 
 
             elementaryTransformationContainer = Container(self.parent, x, elementaryTransformationTitle.getY() - 250, width, 250);
             elementaryTransformationContainer.setDirection("column");
-            elementaryTransformationContainer.setBGColor([(40/255) (42/255) (58/255)])
+            elementaryTransformationContainer.setBGColor([0.18 0.24 0.35])
             elementaryTransformationContainer.setItemsAlignment("space-around");
 
             %% Options
-            reflexionYBtn = Button(elementaryTransformationContainer.component, "Reflexion Y", 0, 0, 0.9 * width, 40);
-            reflexionXBtn = Button(elementaryTransformationContainer.component, "Reflexion X", 0, 0, 0.9 * width, 40);
-            rotationBtn = Button(elementaryTransformationContainer.component, "Rotation", 0, 0, 0.9 * width, 40);
-            cutBtn = Button(elementaryTransformationContainer.component, "Couper", 0, 0, 0.9 * width, 40);
-            resizeBtn = Button(elementaryTransformationContainer.component, "Redimensionner", 0, 0, 0.9 * width, 40);
+            reflexionYBtn = Button(elementaryTransformationContainer.component, "Reflexion Y", 0, 0, 0.85 * width, 40);
+            reflexionXBtn = Button(elementaryTransformationContainer.component, "Reflexion X", 0, 0, 0.85 * width, 40);
+            rotationBtn = Button(elementaryTransformationContainer.component, "Rotation", 0, 0, 0.85 * width, 40);
+            cutBtn = Button(elementaryTransformationContainer.component, "Couper", 0, 0, 0.85 * width, 40);
+            resizeBtn = Button(elementaryTransformationContainer.component, "Redimensionner", 0, 0, 0.85 * width, 40);
 
             elementaryTransformationContainer.append(reflexionYBtn);
             elementaryTransformationContainer.append(reflexionXBtn);
@@ -421,7 +453,7 @@ classdef MainUI < handle
 
         function self = setupImageContainer(self)
             self.imageContainer = Container(self.parent, 0.2 * self.width + 20, 0, 0.6 * self.width, self.height - self.header.getHeight());
-            self.imageContainer.setBGColor([1 1 1]);
+            self.imageContainer.setBGColor([0.96 0.97 0.98]);
             self.imageContainer.render();
 
             self.imageAx = axes('Parent', self.imageContainer.component, 'Position', [0 0 1 1]);

@@ -18,7 +18,7 @@ classdef Button < BaseComponent
 
             self.label = label;
             self.parent = parent;
-            self.component = uicontrol(parent, "Style", style, "String", label, "Units", "pixels", "Position", [x y width height], "FontWeight", "bold");
+            self.component = uicontrol(parent, "Style", style, "String", label, "Units", "pixels", "Position", [x y width height], "FontWeight", "bold", "FontSize", 11);
         end
 
         function setColor(self, color)

@@ -5,7 +5,7 @@ classdef IntensityTransformation < LinearTransformation
             persistent instance;
 
             if isempty(instance)
-                instance = IntensityTransformation();
+                instance = IntensityTransformation();z
             end
 
             out = instance; 

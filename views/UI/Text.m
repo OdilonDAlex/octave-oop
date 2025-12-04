@@ -8,7 +8,7 @@ classdef Text <  BaseComponent
     methods
         function self = Text(parent, label, x, y, width, height)
             self.parent = parent;
-            self.component = self.component = uicontrol(parent, "Style", "text", "String", label, "Units", "pixels", "Position", [x y width height], "horizontalalignment", "left");
+            self.component = self.component = uicontrol(parent, "Style", "text", "String", label, "Units", "pixels", "Position", [x y width height], "horizontalalignment", "left", "FontSize", 10);
         end
 
         function setColor(self, color)
