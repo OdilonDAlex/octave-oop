@@ -595,6 +595,8 @@ classdef MainUI < handle
                 self.imageService = self.imageService.setImage(image);
             end
             imshow(self.getImage(), "Parent", self.imageAx);
+            axis(self.imageAx, 'image');  % Maintain aspect ratio
+            set(self.imageAx, 'Position', [0 0 1 1]);
         end
         
         function toggleIntensityControlVisibility(self, visible)
