@@ -13,6 +13,7 @@ classdef MainUI < handle
         yPos;
         intensityControl;
         constrastControl;
+        saturationControl;
         resizeControl;
         rotateControl;
         kernelControl;
@@ -22,6 +23,7 @@ classdef MainUI < handle
         imageService = ImageService();
         imageContainer;
         imageAx;
+        zoomLevel = 1;
     end
 
     methods
@@ -111,6 +113,9 @@ classdef MainUI < handle
 
             % Fourier Band-Pass Filter Control
             self.bandPassControl = self.createBandPassControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight());
+            
+            % Saturation Control
+            self.saturationControl = self.createSaturationControl(self.width - 0.18 * self.width, 0, 0.18 * self.width, self.height - self.header.getHeight(), "Saturation");
 
             % Hide controls by defaults
             self.hideControls();
@@ -389,6 +394,30 @@ classdef MainUI < handle
 
             container.render();
         end
+        
+        function container = createSaturationControl(self, x, y, width, height, title)
+
+            container = Container(self.parent, x, y, width, height, "column", 20, "center");
+            container.setBGColor(Theme.ColorBgDark);
+
+
+            %% slider (0 to 2, with 1 being original)
+            slider = Slider(container.component, 0, 0, 0.9 * width, 40, 0, 2, 1);
+
+
+            % Process
+            slider.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(SaturationTransformation.getInstance(), get(slider, "value"), true)));
+
+            %% Title
+            title = Text(container.component, title, 0, 0, 0.9 * width, 40);
+            title.setBGColor(Theme.ColorBgDark);
+            title.setColor(Theme.ColorTextMain);
+
+            container.append(slider);
+            container.append(title);
+
+            container.render();
+        end
 
 
 
@@ -415,11 +444,13 @@ classdef MainUI < handle
             negative = Button(linearTransformationContainer.component, "Négative", 0, 0, 0.85 * width, 35);
             contrast = Button(linearTransformationContainer.component, "Contrast", 0, 0, 0.85 * width, 35);
             intensity = Button(linearTransformationContainer.component, "Intensité", 0, 0, 0.85 * width, 35);
+            saturation = Button(linearTransformationContainer.component, "Saturation", 0, 0, 0.85 * width, 35);
 
 
             linearTransformationContainer.append(negative);
             linearTransformationContainer.append(contrast);
             linearTransformationContainer.append(intensity);
+            linearTransformationContainer.append(saturation);
 
             linearTransformationContainer.render();
 
@@ -427,6 +458,8 @@ classdef MainUI < handle
             negative.set("Callback", @(event_, args) self.refreshImage(self.imageService.process(NegativeTrasnformation.getInstance())));
             intensity.set("Callback", @(event_, args) self.toggleIntensityControlVisibility(true));
             contrast.set("Callback", @(event_, args) self.toggleContrastControlVisibility(true));
+            saturation.set("Callback", @(event_, args) self.toggleSaturationControlVisibility(true));
+
 
             % Elementary transformation
             elementaryTransformationTitle = Text(self.parent, "Transformation Elementaire", x, linearTransformationContainer.getY() - 40, width, 40);
@@ -569,8 +602,71 @@ classdef MainUI < handle
             self.imageContainer.render();
 
             self.imageAx = axes('Parent', self.imageContainer.component, 'Position', [0 0 1 1]);
+            
+            % Zoom buttons
+            zoomInBtn = Button(self.parent, "+", 0.2 * self.width + 30, self.height - self.header.getHeight() - 50, 40, 40);
+            zoomInBtn.setStyle('primary');
+            zoomInBtn.set("Callback", @(event_, args) self.zoomIn());
+            
+            zoomOutBtn = Button(self.parent, "-", 0.2 * self.width + 80, self.height - self.header.getHeight() - 50, 40, 40);
+            zoomOutBtn.setStyle('primary');
+            zoomOutBtn.set("Callback", @(event_, args) self.zoomOut());
 
             self.imageContainer.render();
+        end
+        
+        function zoomIn(self)
+            self.zoomLevel = self.zoomLevel * 1.2;
+            
+            % Get current image size
+            img = self.getImage();
+            if isempty(img)
+                return;
+            end
+            
+            [h, w, ~] = size(img);
+            
+            % Calculate new limits (zoom towards center)
+            centerX = w / 2;
+            centerY = h / 2;
+            
+            rangeX = (w / self.zoomLevel) / 2;
+            rangeY = (h / self.zoomLevel) / 2;
+            
+            xlim(self.imageAx, [max(1, centerX - rangeX), min(w, centerX + rangeX)]);
+            ylim(self.imageAx, [max(1, centerY - rangeY), min(h, centerY + rangeY)]);
+        end
+        
+        function zoomOut(self)
+            self.zoomLevel = self.zoomLevel / 1.2;
+            if self.zoomLevel < 1
+                self.zoomLevel = 1;
+                % Reset to full view
+                img = self.getImage();
+                if ~isempty(img)
+                    [h, w, ~] = size(img);
+                    xlim(self.imageAx, [1, w]);
+                    ylim(self.imageAx, [1, h]);
+                end
+            else
+                % Get current image size
+                img = self.getImage();
+                if isempty(img)
+                    return;
+                end
+                
+                [h, w, ~] = size(img);
+                
+                % Calculate new limits (zoom towards center)
+                centerX = w / 2;
+                centerY = h / 2;
+                
+                rangeX = (w / self.zoomLevel) / 2;
+                rangeY = (h / self.zoomLevel) / 2;
+                
+                xlim(self.imageAx, [max(1, centerX - rangeX), min(w, centerX + rangeX)]);
+                ylim(self.imageAx, [max(1, centerY - rangeY), min(h, centerY + rangeY)]);
+            end
         end
 
         function cropImage(self)
@@ -607,6 +703,11 @@ classdef MainUI < handle
         function toggleContrastControlVisibility(self, visible)
             self.hideControls();
             self.constrastControl.toggleVisibility(visible);
+        end
+        
+        function toggleSaturationControlVisibility(self, visible)
+            self.hideControls();
+            self.saturationControl.toggleVisibility(visible);
         end
 
         function toggleResizeControlVisibility(self, visible)
@@ -713,6 +814,7 @@ classdef MainUI < handle
         function hideControls(self)
             self.intensityControl.toggleVisibility(false);
             self.constrastControl.toggleVisibility(false);
+            self.saturationControl.toggleVisibility(false);
             self.resizeControl.toggleVisibility(false);
             self.rotateControl.toggleVisibility(false);
             self.kernelControl.toggleVisibility(false);
