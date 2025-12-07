@@ -9,6 +9,7 @@ classdef ImageService < handle
         function self = ImageService(image)
             if nargin >= 1
                 self.image = image;
+                self.original_image = Image(image.path);
             end
         end
 
@@ -17,11 +18,7 @@ classdef ImageService < handle
                 out = imageProcessor.process(self.image);
             else
                 if nargin == 4 && keep_original
-                    printf("BEFORE: Type of the image: "); disp(class(self.image));
-                    printf("BEFORE: Type of the original_image: "); disp(class(self.original_image));
                     self = self.setImage(self.original_image);
-                    printf("AFTER: Type of the image: "); disp(class(self.image));
-                    printf("AFTER: Type of the original_image: "); disp(class(self.original_image));
                 end
                 out = imageProcessor.process(self.image, params);
             end

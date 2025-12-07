@@ -232,6 +232,7 @@ classdef Container <  BaseComponent
 
                 self.elements{i}.setXY(posX, posY);
 
+            
                 offsetX += customGap + self.elements{i}.getWidth();
                 offsetY += customGap + self.elements{i}.getHeight();
             end
@@ -249,9 +250,9 @@ classdef Container <  BaseComponent
             end
 
             if strcmp(self.direction, "row")
-                self.gap = (self.getWidth() - elementsTotalWidth()) / (count + 1);
+                self.gap = (self.getWidth() - elementsTotalWidth) / (count + 1);
             else
-                self.gap = (self.getHeight() - elementsTotalHeight()) / (count + 1);
+                self.gap = (self.getHeight() - elementsTotalHeight) / (count + 1);
             end
 
             self.renderUsingStartAlignment();
