@@ -583,6 +583,9 @@ classdef MainUI < handle
 
         function saveImage(self)
             [file, path] = uiputfile({"*.png;*.jpg;*.jpeg"}, "Sauvegader en tant que...");
+            if isequal(file, 0) || isequal(path, 0)
+                return;
+            end
             imwrite(self.getImage(), fullfile(path, file));
             
         end
@@ -591,6 +594,10 @@ classdef MainUI < handle
             [file, path] = uigetfile(
                         {'*.png;*.jpg;*.jpeg;*.bmp;*.gif', 'Fichiers image (*.png, *.jpg, *.jpeg, *.bmp, *.gif)'},
                         'Sélectionnez une image');
+
+            if isequal(file, 0) || isequal(path, 0)
+                return;
+            end
 
             self.imageService = self.imageService.setImage(Image(strcat(path, file)));
             self.refreshImage();
